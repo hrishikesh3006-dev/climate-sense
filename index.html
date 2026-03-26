@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>India Climate Risk</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:      #1a1a18;
+  --ink2:     #3d3d3a;
+  --ink3:     #8a8a85;
+  --paper:    #f7f5f0;
+  --paper2:   #edeae3;
+  --paper3:   #e3dfd6;
+  --line:     rgba(26,26,24,0.10);
+  --line2:    rgba(26,26,24,0.18);
+  --green:    #2d6a4f;
+  --green-l:  #d8f3dc;
+  --amber:    #b45309;
+  --amber-l:  #fef3c7;
+  --orange:   #c2410c;
+  --orange-l: #ffedd5;
+  --red:      #991b1b;
+  --red-l:    #fee2e2;
+  --serif:    'Instrument Serif', Georgia, serif;
+  --sans:     'IBM Plex Sans', system-ui, sans-serif;
+  --mono:     'IBM Plex Mono', 'Courier New', monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:15px;}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased;}
+
+.page{max-width:1340px;margin:0 auto;padding:0 28px 80px;}
+
+/* Header */
+.hdr{border-bottom:1px solid var(--line2);padding:26px 0 20px;margin-bottom:32px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;opacity:0;animation:rise .5s .05s ease forwards;}
+.hdr-l span{font-size:11px;font-family:var(--mono);color:var(--ink3);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:5px;}
+.hdr-l h1{font-family:var(--serif);font-size:2rem;font-weight:400;font-style:italic;letter-spacing:-.01em;line-height:1.15;}
+.srv{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;color:var(--ink3);padding:6px 12px;border:1px solid var(--line2);border-radius:4px;background:var(--paper2);}
+.led{width:6px;height:6px;border-radius:50%;background:var(--ink3);flex-shrink:0;}
+.led.on{background:var(--green);animation:blink 2.5s ease-in-out infinite;}
+.led.off{background:var(--red);}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+/* Presets */
+.presets{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:28px;opacity:0;animation:rise .5s .1s ease forwards;}
+.pre-lbl{font-size:11px;font-family:var(--mono);color:var(--ink3);letter-spacing:.06em;text-transform:uppercase;margin-right:3px;}
+.pbtn{font-family:var(--sans);font-size:13px;padding:5px 13px;border-radius:3px;border:1px solid var(--line2);background:var(--paper2);color:var(--ink2);cursor:pointer;transition:all .15s;}
+.pbtn:hover{background:var(--paper3);color:var(--ink);}
+.pbtn.on{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+.pbtn.rst{color:var(--ink3);font-size:12px;}
+
+/* Grid */
+.grid{display:grid;grid-template-columns:295px 1fr;gap:24px;align-items:start;}
+
+/* Panel */
+.panel{background:var(--paper);border:1px solid var(--line2);border-radius:6px;padding:20px;opacity:0;animation:rise .5s .15s ease forwards;}
+.ptitle{font-size:10px;font-family:var(--mono);color:var(--ink3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:18px;padding-bottom:11px;border-bottom:1px solid var(--line);}
+
+/* Params */
+.prm{margin-bottom:16px;}
+.prm-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+.prm-name{font-size:13px;font-weight:500;}
+.prm-num{font-family:var(--mono);font-size:12px;color:var(--ink3);transition:color .2s;}
+.prm-num.d{color:var(--amber);font-weight:500;}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:2px;border-radius:1px;background:var(--paper3);outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2.5px solid var(--paper);box-shadow:0 0 0 1px var(--ink);cursor:pointer;transition:transform .15s;}
+input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.2);}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ink);border:2.5px solid var(--paper);cursor:pointer;}
+.prm-sub{font-size:11px;color:var(--ink3);margin-top:4px;}
+.rule{height:1px;background:var(--line);margin:18px 0;}
+
+/* Location cells */
+.loc{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.lc{background:var(--paper2);border-radius:4px;padding:8px 10px;}
+.lc-lbl{font-size:10px;font-family:var(--mono);color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;}
+.lc-val{font-size:14px;font-weight:500;font-family:var(--mono);}
+
+/* Right col */
+.right{display:flex;flex-direction:column;gap:18px;}
+
+/* Cards */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;opacity:0;animation:rise .5s .2s ease forwards;}
+.card{background:var(--paper);border:1px solid var(--line2);border-radius:6px;padding:16px 14px 14px;position:relative;overflow:hidden;transition:border-color .3s;}
+.stripe{position:absolute;top:0;left:0;right:0;height:3px;border-radius:6px 6px 0 0;transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.4,0,.2,1),background .3s;}
+.card.rdy .stripe{transform:scaleX(1);}
+.c-ico{font-size:15px;margin-bottom:8px;opacity:.65;}
+.c-lbl{font-size:10px;font-family:var(--mono);color:var(--ink3);letter-spacing:.08em;text-transform:uppercase;}
+.c-val{font-family:var(--mono);font-size:1.9rem;font-weight:500;line-height:1.1;margin:4px 0 2px;transition:color .3s;}
+.c-unit{font-size:11px;color:var(--ink3);font-family:var(--mono);}
+.c-bar-bg{height:2px;background:var(--paper3);border-radius:1px;margin:11px 0 9px;overflow:hidden;}
+.c-bar{height:100%;border-radius:1px;width:0%;transition:width .55s cubic-bezier(.4,0,.2,1),background .3s;}
+.c-sev{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-family:var(--mono);font-weight:500;letter-spacing:.04em;padding:3px 8px;border-radius:3px;transition:all .3s;}
+.c-sev-dot{width:5px;height:5px;border-radius:50%;}
+
+/* Severity tokens */
+.tl .stripe,.tl .c-bar{background:var(--green);}
+.tl .c-val{color:var(--green);}
+.tl .c-sev{background:var(--green-l);color:var(--green);}
+.tl .c-sev-dot{background:var(--green);}
+
+.tm .stripe,.tm .c-bar{background:var(--amber);}
+.tm .c-val{color:var(--amber);}
+.tm .c-sev{background:var(--amber-l);color:var(--amber);}
+.tm .c-sev-dot{background:var(--amber);}
+
+.th .stripe,.th .c-bar{background:var(--orange);}
+.th .c-val{color:var(--orange);}
+.th .c-sev{background:var(--orange-l);color:var(--orange);}
+.th .c-sev-dot{background:var(--orange);}
+
+.ts .stripe,.ts .c-bar{background:var(--red);}
+.ts .c-val{color:var(--red);}
+.ts .c-sev{background:var(--red-l);color:var(--red);}
+.ts .c-sev-dot{background:var(--red);}
+
+@keyframes flip{from{opacity:0;transform:translateY(-5px);}to{opacity:1;transform:translateY(0);}}
+.flp{animation:flip .2s ease forwards;}
+
+/* Alert */
+.alert{display:flex;align-items:flex-start;gap:11px;padding:13px 15px;border-radius:6px;border:1px solid transparent;font-size:13px;line-height:1.5;transition:all .4s;opacity:0;animation:rise .5s .25s ease forwards;}
+.al-ico{font-size:13px;margin-top:1px;flex-shrink:0;}
+.al-b strong{font-weight:500;display:block;}
+.al-b p{font-size:12px;margin-top:1px;}
+.alert.tl{background:var(--green-l);border-color:rgba(45,106,79,.18);color:var(--green);}
+.alert.tm{background:var(--amber-l);border-color:rgba(180,83,9,.18);color:var(--amber);}
+.alert.th{background:var(--orange-l);border-color:rgba(194,65,12,.18);color:var(--orange);}
+.alert.ts{background:var(--red-l);border-color:rgba(153,27,27,.18);color:var(--red);}
+.alert.tl .al-b p,.alert.tm .al-b p,.alert.th .al-b p,.alert.ts .al-b p{color:inherit;opacity:.85;}
+
+/* Map panel */
+.mpanel{background:var(--paper);border:1px solid var(--line2);border-radius:6px;padding:20px;opacity:0;animation:rise .5s .3s ease forwards;}
+.mtop{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+.mtitle{font-size:10px;font-family:var(--mono);color:var(--ink3);letter-spacing:.1em;text-transform:uppercase;}
+.mtabs{display:flex;gap:4px;flex-wrap:wrap;}
+.mtab{font-size:11px;font-family:var(--mono);padding:5px 11px;border:1px solid var(--line2);background:var(--paper2);border-radius:3px;cursor:pointer;color:var(--ink3);transition:all .15s;letter-spacing:.03em;}
+.mtab:hover{color:var(--ink);background:var(--paper3);}
+.mtab.on{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+
+.mwrap{position:relative;background:#e8f0f8;border-radius:4px;overflow:hidden;border:1px solid var(--line);}
+#msvg{display:block;width:100%;height:auto;}
+
+/* SVG map */
+.sp{stroke:rgba(255,255,255,.75);stroke-width:.7;cursor:pointer;transition:opacity .15s,stroke-width .15s,stroke .15s;}
+.sp:hover{stroke:#1a1a18;stroke-width:1.3;opacity:.87;}
+.water-label{pointer-events:none;user-select:none;}
+
+/* Tooltip */
+.tip{position:absolute;background:var(--paper);border:1px solid var(--line2);border-radius:6px;padding:10px 13px;pointer-events:none;display:none;z-index:10;min-width:165px;box-shadow:0 4px 18px rgba(0,0,0,.09);}
+.tip-n{font-size:13px;font-weight:500;margin-bottom:6px;}
+.tip-r{display:flex;justify-content:space-between;gap:14px;font-size:12px;margin-bottom:2px;}
+.tip-l{color:var(--ink3);font-family:var(--mono);}
+.tip-v{font-family:var(--mono);font-weight:500;}
+
+/* Legend */
+.mleg{display:flex;gap:14px;flex-wrap:wrap;margin-top:11px;padding-top:11px;border-top:1px solid var(--line);}
+.li{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink3);font-family:var(--mono);}
+.ls{width:10px;height:10px;border-radius:2px;}
+
+/* Error */
+.err{display:none;background:var(--red-l);border:1px solid rgba(153,27,27,.18);border-radius:6px;padding:11px 15px;margin-bottom:20px;font-size:13px;color:var(--red);font-family:var(--mono);}
+.err.show{display:block;}
+
+@keyframes rise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+@media(max-width:1080px){.cards{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:860px){.grid{grid-template-columns:1fr;}}
+@media(max-width:520px){.cards{grid-template-columns:1fr;}.mtabs{flex-wrap:wrap;}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="hdr">
+  <div class="hdr-l">
+    <span>Predictive Climate System</span>
+    <h1>India Regional Risk Simulator</h1>
+  </div>
+  <div class="srv"><div class="led" id="led"></div><span id="srvtxt">connecting</span></div>
+</header>
+
+<div class="err" id="err">
+  Model server not found — run <code style="font-size:12px;">python climate_predictor.py --serve</code> and refresh.
+</div>
+
+<div class="presets">
+  <span class="pre-lbl">Location</span>
+  <select id="city-select" onchange="loadCity()">
+      <option value="">Select City</option>
+  </select>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <div class="ptitle">Parameters</div>
+    <div class="prm">
+      <div class="prm-top"><span class="prm-name">Forest Cover</span><span class="prm-num" id="n-forest">30%</span></div>
+      <input type="range" min="0" max="100" value="30" step="1" id="sl-forest" oninput="slide('forest',this.value)">
+      <div class="prm-sub">% land covered by forests</div>
+    </div>
+    <div class="prm">
+      <div class="prm-top"><span class="prm-name">CO₂ Emissions</span><span class="prm-num" id="n-co2">50%</span></div>
+      <input type="range" min="0" max="100" value="50" step="1" id="sl-co2" oninput="slide('co2',this.value)">
+      <div class="prm-sub">relative index — 0 pre-industrial, 100 extreme</div>
+    </div>
+    <div class="prm">
+      <div class="prm-top"><span class="prm-name">Soil Moisture</span><span class="prm-num" id="n-moisture">40%</span></div>
+      <input type="range" min="0" max="100" value="40" step="1" id="sl-moisture" oninput="slide('moisture',this.value)">
+      <div class="prm-sub">average soil saturation level</div>
+    </div>
+    <div class="prm">
+      <div class="prm-top"><span class="prm-name">Monsoon Intensity</span><span class="prm-num" id="n-monsoon">60%</span></div>
+      <input type="range" min="0" max="100" value="60" step="1" id="sl-monsoon" oninput="slide('monsoon',this.value)">
+      <div class="prm-sub">seasonal rainfall intensity index</div>
+    </div>
+    <div class="prm">
+      <div class="prm-top"><span class="prm-name">Urbanisation Rate</span><span class="prm-num" id="n-urban">45%</span></div>
+      <input type="range" min="0" max="100" value="45" step="1" id="sl-urban" oninput="slide('urban',this.value)">
+      <div class="prm-sub">% of area classified as urban</div>
+    </div>
+    <div class="prm">
+      <div class="prm-top"><span class="prm-name">Glacier Melt Rate</span><span class="prm-num" id="n-glacier">35%</span></div>
+      <input type="range" min="0" max="100" value="35" step="1" id="sl-glacier" oninput="slide('glacier',this.value)">
+      <div class="prm-sub">Himalayan glacier melt index</div>
+    </div>
+    <div class="rule"></div>
+    <div class="ptitle" style="margin-bottom:12px;">Location</div>
+    <div class="loc">
+      <div class="lc"><div class="lc-lbl">Latitude</div><div class="lc-val" id="l-lat">28.6°N</div></div>
+      <div class="lc"><div class="lc-lbl">Longitude</div><div class="lc-val" id="l-lon">77.2°E</div></div>
+      <div class="lc"><div class="lc-lbl">Elevation</div><div class="lc-val" id="l-elev">216m</div></div>
+      <div class="lc"><div class="lc-lbl">Coastal</div><div class="lc-val" id="l-coast">No</div></div>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="cards">
+      <div class="card tl" id="c-flood">
+        <div class="stripe"></div>
+        <div class="c-ico">🌊</div>
+        <div class="c-lbl">Flood Risk</div>
+        <div class="c-val" id="v-flood">—</div>
+        <div class="c-unit">out of 10</div>
+        <div class="c-bar-bg"><div class="c-bar" id="b-flood"></div></div>
+        <div class="c-sev"><span class="c-sev-dot"></span><span id="sv-flood">—</span></div>
+      </div>
+      <div class="card tl" id="c-temp">
+        <div class="stripe"></div>
+        <div class="c-ico">🌡</div>
+        <div class="c-lbl">Peak Temperature</div>
+        <div class="c-val" id="v-temp">—</div>
+        <div class="c-unit">degrees celsius</div>
+        <div class="c-bar-bg"><div class="c-bar" id="b-temp"></div></div>
+        <div class="c-sev"><span class="c-sev-dot"></span><span id="sv-temp">—</span></div>
+      </div>
+      <div class="card tl" id="c-drought">
+        <div class="stripe"></div>
+        <div class="c-ico">🏜</div>
+        <div class="c-lbl">Drought Index</div>
+        <div class="c-val" id="v-drought">—</div>
+        <div class="c-unit">out of 10</div>
+        <div class="c-bar-bg"><div class="c-bar" id="b-drought"></div></div>
+        <div class="c-sev"><span class="c-sev-dot"></span><span id="sv-drought">—</span></div>
+      </div>
+      <div class="card tl" id="c-sea">
+        <div class="stripe"></div>
+        <div class="c-ico">🏖</div>
+        <div class="c-lbl">Sea Level Rise</div>
+        <div class="c-val" id="v-sea">—</div>
+        <div class="c-unit">cm per year</div>
+        <div class="c-bar-bg"><div class="c-bar" id="b-sea"></div></div>
+        <div class="c-sev"><span class="c-sev-dot"></span><span id="sv-sea">—</span></div>
+      </div>
+    </div>
+
+    <div class="alert tl" id="alert">
+      <div class="al-ico" id="al-ico">○</div>
+      <div class="al-b">
+        <strong id="al-h">Awaiting prediction</strong>
+        <p id="al-p">Select a location preset or adjust parameters to run the model.</p>
+      </div>
+    </div>
+
+    <div class="mpanel">
+      <div class="mtop">
+        <span class="mtitle">Regional Risk Map</span>
+        <div class="mtabs">
+          <button class="mtab on" onclick="setTab(0,this)">Flood</button>
+          <button class="mtab" onclick="setTab(1,this)">Temperature</button>
+          <button class="mtab" onclick="setTab(2,this)">Drought</button>
+          <button class="mtab" onclick="setTab(3,this)">Sea Level</button>
+        </div>
+      </div>
+      <div class="mwrap">
+        <svg id="msvg" viewBox="0 0 520 600" xmlns="http://www.w3.org/2000/svg">
+          <!-- Water background -->
+          <rect width="520" height="600" fill="#cfe5f5"/>
+          <!-- Rough land mass silhouette for context -->
+          <path d="M60,80 L490,80 L490,520 L60,520 Z" fill="#e8efe8" opacity="0.3"/>
+        </svg>
+        <div class="tip" id="tip">
+          <div class="tip-n" id="tip-n"></div>
+          <div class="tip-r"><span class="tip-l" id="tip-l"></span><span class="tip-v" id="tip-v"></span></div>
+          <div class="tip-r"><span class="tip-l">Severity</span><span class="tip-v" id="tip-s"></span></div>
+        </div>
+      </div>
+      <div class="mleg" id="mleg"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+const S={forest:20,co2:85,moisture:30,monsoon:50,urban:90,glacier:10,lat:28.61,lon:77.20,elevation:216,coastal:0};
+const DEF={...S};
+let tab=0,deb=null;
+
+const PRESETS={
+  mumbai:   {forest:15,co2:75,moisture:50,monsoon:80,urban:95,glacier:5, lat:19.07,lon:72.87,elevation:14, coastal:1},
+  delhi:    {forest:20,co2:85,moisture:30,monsoon:50,urban:90,glacier:10,lat:28.61,lon:77.20,elevation:216,coastal:0},
+  chennai:  {forest:10,co2:65,moisture:45,monsoon:70,urban:80,glacier:2, lat:13.08,lon:80.27,elevation:6,  coastal:1},
+  kolkata:  {forest:12,co2:70,moisture:65,monsoon:85,urban:88,glacier:8, lat:22.57,lon:88.36,elevation:9,  coastal:1},
+  rajasthan:{forest:5, co2:50,moisture:10,monsoon:20,urban:35,glacier:2, lat:27.02,lon:74.21,elevation:370,coastal:0},
+  assam:    {forest:55,co2:30,moisture:80,monsoon:95,urban:20,glacier:40,lat:26.20,lon:92.93,elevation:55, coastal:0},
+  kerala:   {forest:50,co2:40,moisture:75,monsoon:90,urban:45,glacier:3, lat:10.85,lon:76.27,elevation:30, coastal:1},
+};
+
+function loadPreset(n){
+  const p=PRESETS[n];if(!p)return;
+  Object.assign(S,p);
+  ['forest','co2','moisture','monsoon','urban','glacier'].forEach(k=>{
+    document.getElementById('sl-'+k).value=S[k];
+    const e=document.getElementById('n-'+k);
+    e.textContent=S[k]+'%';e.classList.remove('d');
+  });
+  document.getElementById('l-lat').textContent=S.lat.toFixed(1)+'°N';
+  document.getElementById('l-lon').textContent=S.lon.toFixed(1)+'°E';
+  document.getElementById('l-elev').textContent=S.elevation+'m';
+  document.getElementById('l-coast').textContent=S.coastal?'Yes':'No';
+  document.querySelectorAll('.pbtn').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.pbtn').forEach(b=>{if(b.textContent.trim().toLowerCase()===n)b.classList.add('on');});
+  predict();
+}
+async function loadCity() {
+  const city = document.getElementById('city-select').value;
+  if(!city) return;
+
+  const res = await fetch('/city-data?name=' + city);
+  const data = await res.json();
+
+  // map backend → frontend state
+  S.forest   = data.forest;
+  S.co2      = data.co2;
+  S.moisture = data.moisture;
+  S.monsoon  = data.monsoon;
+  S.urban    = data.urban;
+  S.glacier  = data.glacier;
+  S.lat      = data.lat;
+  S.lon      = data.lon;
+  S.elevation= data.elevation;
+  S.coastal  = data.coastal;
+
+  // update sliders
+  ['forest','co2','moisture','monsoon','urban','glacier'].forEach(k=>{
+    document.getElementById('sl-'+k).value = S[k];
+    document.getElementById('n-'+k).textContent = S[k] + '%';
+  });
+
+  // update location display
+  document.getElementById('l-lat').textContent = S.lat.toFixed(2)+'°N';
+  document.getElementById('l-lon').textContent = S.lon.toFixed(2)+'°E';
+  document.getElementById('l-elev').textContent = S.elevation+'m';
+  document.getElementById('l-coast').textContent = S.coastal ? 'Yes':'No';
+
+  predict();
+}
+function resetAll(){loadPreset('delhi');document.querySelectorAll('.pbtn').forEach(b=>b.classList.remove('on'));}
+
+function slide(k,v){
+  S[k]=parseFloat(v);
+  const e=document.getElementById('n-'+k);
+  e.textContent=Math.round(v)+'%';
+  e.classList.toggle('d',Math.round(v)!==DEF[k]);
+  document.querySelectorAll('.pbtn').forEach(b=>b.classList.remove('on'));
+  clearTimeout(deb);deb=setTimeout(predict,90);
+}
+
+// ── Predict ────────────────────────────────────────────────────────────────
+async function predict(){
+  try{
+    const city = document.getElementById('city-select').value;
+    if(!city) return;
+
+    const r = await fetch('/predict?name=' + city, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        forest_cover:S.forest,
+        co2_emissions:S.co2,
+        soil_moisture:S.moisture,
+        monsoon_intensity:S.monsoon,
+        urbanisation_rate:S.urban,
+        glacier_melt:S.glacier,
+        latitude:S.lat,
+        longitude:S.lon,
+        elevation:S.elevation,
+        coastal:S.coastal
+      })
+    });
+
+    if(!r.ok) throw 0;
+
+    const d = await r.json();
+
+    render(d);
+    renderMap();
+
+    document.getElementById('err').classList.remove('show');
+    setSrv(true);
+
+  }catch(e){
+    document.getElementById('err').classList.add('show');
+    setSrv(false);
+  }
+}
+// ── Render ─────────────────────────────────────────────────────────────────
+const TOKS={Low:'tl',Moderate:'tm',High:'th',Severe:'ts'};
+const OUTS=[{k:'flood_risk',id:'flood',m:10},{k:'temp_peak',id:'temp',m:45},{k:'drought_index',id:'drought',m:10},{k:'sea_level_risk',id:'sea',m:12}];
+
+function render(data){
+  OUTS.forEach(({k,id})=>{
+    const r=data[k];
+    const vEl=document.getElementById('v-'+id);
+    const nw=r.value.toFixed(1);
+    if(vEl.textContent!==nw){vEl.textContent=nw;vEl.classList.remove('flp');void vEl.offsetWidth;vEl.classList.add('flp');}
+    document.getElementById('b-'+id).style.width=(r.raw*100).toFixed(1)+'%';
+    document.getElementById('sv-'+id).textContent=r.severity;
+    const c=document.getElementById('c-'+id);
+    Object.values(TOKS).forEach(t=>c.classList.remove(t));
+    c.classList.add(TOKS[r.severity]||'tl');
+    c.classList.add('rdy');
+  });
+
+  const avg=OUTS.map(o=>data[o.k].raw).reduce((a,b)=>a+b,0)/OUTS.length;
+  const al=document.getElementById('alert');
+  Object.values(TOKS).forEach(t=>al.classList.remove(t));
+  if(avg>.65){
+    al.classList.add('ts');
+    document.getElementById('al-ico').textContent='⚠';
+    document.getElementById('al-h').textContent='Critical risk level';
+    document.getElementById('al-p').textContent='Multiple indicators in the severe range. Immediate policy intervention recommended.';
+  }else if(avg>.45){
+    al.classList.add('th');
+    document.getElementById('al-ico').textContent='↑';
+    document.getElementById('al-h').textContent='Elevated risk';
+    document.getElementById('al-p').textContent='Several indicators are elevated. Active monitoring and planning measures are advised.';
+  }else if(avg>.25){
+    al.classList.add('tm');
+    document.getElementById('al-ico').textContent='–';
+    document.getElementById('al-h').textContent='Moderate risk';
+    document.getElementById('al-p').textContent='Parameters in a watchable range. Coastal and low-lying regions warrant closer attention.';
+  }else{
+    al.classList.add('tl');
+    document.getElementById('al-ico').textContent='✓';
+    document.getElementById('al-h').textContent='Low risk';
+    document.getElementById('al-p').textContent='Environmental parameters are within manageable bounds. Current conditions indicate reduced climate stress.';
+  }
+}
+
+// ── Map ────────────────────────────────────────────────────────────────────
+// Geographically proportionate state polygons in viewBox 0 0 520 600
+const STATES=[
+  {name:'Jammu & Kashmir',coastal:false,
+   d:'M148,18 L218,14 L252,26 L258,52 L238,68 L208,72 L178,62 L155,44 Z',
+   base:{flood:.20,temp:.30,drought:.20,sea:.00}},
+  {name:'Himachal Pradesh',coastal:false,
+   d:'M208,68 L252,52 L268,65 L262,88 L232,92 Z',
+   base:{flood:.25,temp:.30,drought:.20,sea:.00}},
+  {name:'Punjab',coastal:false,
+   d:'M162,72 L208,68 L232,92 L222,114 L188,118 L162,102 Z',
+   base:{flood:.40,temp:.55,drought:.35,sea:.00}},
+  {name:'Uttarakhand',coastal:false,
+   d:'M255,78 L295,70 L308,90 L294,112 L262,110 Z',
+   base:{flood:.55,temp:.40,drought:.25,sea:.00}},
+  {name:'Haryana',coastal:false,
+   d:'M188,118 L222,114 L232,136 L212,152 L184,144 Z',
+   base:{flood:.35,temp:.65,drought:.50,sea:.00}},
+  {name:'Delhi',coastal:false,
+   d:'M222,112 L242,110 L248,126 L232,134 Z',
+   base:{flood:.30,temp:.78,drought:.45,sea:.00}},
+  {name:'Uttar Pradesh',coastal:false,
+   d:'M232,134 L308,118 L348,128 L354,162 L322,178 L272,184 L244,170 L232,152 Z',
+   base:{flood:.65,temp:.70,drought:.45,sea:.00}},
+  {name:'Bihar',coastal:false,
+   d:'M322,162 L375,155 L390,172 L380,196 L345,200 L322,180 Z',
+   base:{flood:.75,temp:.65,drought:.35,sea:.00}},
+  {name:'West Bengal',coastal:true,
+   d:'M372,168 L410,162 L424,180 L418,212 L396,226 L375,218 L372,196 Z',
+   base:{flood:.80,temp:.60,drought:.30,sea:.55}},
+  {name:'Assam',coastal:false,
+   d:'M408,158 L460,148 L478,164 L470,188 L436,196 L412,184 Z',
+   base:{flood:.90,temp:.50,drought:.20,sea:.00}},
+  {name:'Arunachal Pradesh',coastal:false,
+   d:'M435,130 L488,122 L500,142 L478,162 L460,148 Z',
+   base:{flood:.70,temp:.35,drought:.15,sea:.00}},
+  {name:'Meghalaya',coastal:false,
+   d:'M408,188 L436,196 L438,212 L415,216 L400,206 Z',
+   base:{flood:.80,temp:.45,drought:.20,sea:.00}},
+  {name:'Nagaland',coastal:false,
+   d:'M458,166 L480,163 L482,182 L464,187 L450,178 Z',
+   base:{flood:.60,temp:.40,drought:.20,sea:.00}},
+  {name:'Manipur',coastal:false,
+   d:'M464,184 L486,182 L486,202 L468,206 L456,196 Z',
+   base:{flood:.60,temp:.45,drought:.25,sea:.00}},
+  {name:'Mizoram',coastal:false,
+   d:'M445,210 L468,208 L468,228 L450,230 L440,222 Z',
+   base:{flood:.55,temp:.45,drought:.30,sea:.00}},
+  {name:'Tripura',coastal:false,
+   d:'M422,212 L445,210 L445,228 L428,230 L418,222 Z',
+   base:{flood:.65,temp:.50,drought:.25,sea:.00}},
+  {name:'Sikkim',coastal:false,
+   d:'M390,152 L408,150 L410,164 L394,165 Z',
+   base:{flood:.50,temp:.30,drought:.15,sea:.00}},
+  {name:'Rajasthan',coastal:false,
+   d:'M108,118 L188,118 L212,152 L202,198 L180,222 L110,224 L86,192 L92,152 Z',
+   base:{flood:.15,temp:.85,drought:.90,sea:.00}},
+  {name:'Gujarat',coastal:true,
+   d:'M72,206 L110,224 L108,262 L92,292 L62,300 L44,275 L50,246 Z',
+   base:{flood:.40,temp:.80,drought:.65,sea:.50}},
+  {name:'Madhya Pradesh',coastal:false,
+   d:'M202,198 L272,184 L322,192 L328,228 L296,250 L240,256 L198,248 Z',
+   base:{flood:.45,temp:.72,drought:.55,sea:.00}},
+  {name:'Jharkhand',coastal:false,
+   d:'M322,178 L380,172 L392,192 L378,225 L342,230 L322,214 Z',
+   base:{flood:.55,temp:.62,drought:.40,sea:.00}},
+  {name:'Odisha',coastal:true,
+   d:'M342,228 L392,220 L408,242 L396,278 L365,292 L342,275 Z',
+   base:{flood:.75,temp:.65,drought:.40,sea:.60}},
+  {name:'Chhattisgarh',coastal:false,
+   d:'M296,250 L345,238 L365,265 L342,296 L305,295 L278,272 Z',
+   base:{flood:.50,temp:.65,drought:.45,sea:.00}},
+  {name:'Maharashtra',coastal:true,
+   d:'M108,262 L198,248 L240,262 L250,305 L235,348 L195,362 L152,345 L110,312 L92,292 Z',
+   base:{flood:.50,temp:.72,drought:.55,sea:.45}},
+  {name:'Telangana',coastal:false,
+   d:'M250,285 L305,278 L318,305 L298,336 L268,342 L248,322 Z',
+   base:{flood:.45,temp:.78,drought:.60,sea:.00}},
+  {name:'Andhra Pradesh',coastal:true,
+   d:'M265,338 L318,322 L374,292 L388,318 L368,360 L330,388 L290,380 L258,360 Z',
+   base:{flood:.55,temp:.75,drought:.55,sea:.65}},
+  {name:'Karnataka',coastal:true,
+   d:'M152,345 L195,362 L235,350 L258,362 L258,402 L228,422 L185,428 L158,399 L138,368 Z',
+   base:{flood:.45,temp:.70,drought:.60,sea:.40}},
+  {name:'Goa',coastal:true,
+   d:'M148,360 L168,355 L172,376 L150,380 Z',
+   base:{flood:.55,temp:.65,drought:.30,sea:.75}},
+  {name:'Kerala',coastal:true,
+   d:'M185,428 L222,420 L235,450 L220,488 L198,494 L175,472 L172,445 Z',
+   base:{flood:.70,temp:.60,drought:.25,sea:.85}},
+  {name:'Tamil Nadu',coastal:true,
+   d:'M222,418 L290,380 L330,394 L322,440 L292,474 L258,486 L232,468 L220,448 Z',
+   base:{flood:.60,temp:.72,drought:.55,sea:.75}},
+];
+
+// 4 colour ramps: low / moderate / high / severe
+const RAMPS=[
+  ['#c6dbef','#6baed6','#2171b5','#084594'],  // flood blues
+  ['#fee5d9','#fcae91','#fb6a4a','#a50f15'],  // temp reds
+  ['#edf8e9','#bae4b3','#74c476','#238b45'],  // drought greens
+  ['#d0e8f5','#72b2d7','#2678b2','#084081'],  // sea blue-teal
+];
+const TLBLS=['Flood Risk','Peak Temp','Drought Index','Sea Level'];
+const TUNITS=['/ 10','°C','/ 10','cm/yr'];
+const TMULTS=[10,45,10,12];
+const SEVW=['Low','Moderate','High','Severe'];
+
+function stScore(st){
+  const f=S.forest/100,c=S.co2/100,m=S.moisture/100,mn=S.monsoon/100,u=S.urban/100,g=S.glacier/100;
+  const b=st.base; let s;
+  if(tab===0)s=b.flood*(1-f*.35)*(1+mn*.5)*(1+u*.25)*(1-m*.2)*(1+g*.15);
+  else if(tab===1)s=b.temp*(1+c*.5)*(1-f*.2)*(1+u*.3)*(1-m*.1);
+  else if(tab===2)s=b.drought*(1+c*.3)*(1-m*.5)*(1-f*.25)*(1-mn*.3);
+  else s=b.sea*(1+g*.6)*(1+c*.3)*(1+u*.1);
+  return Math.min(1,Math.max(0,s));
+}
+function scCol(s){const r=RAMPS[tab];if(s<.25)return r[0];if(s<.5)return r[1];if(s<.75)return r[2];return r[3];}
+
+function renderMap(){
+  const svg=document.getElementById('msvg');
+  STATES.forEach(st=>{
+    let path=svg.querySelector(`[data-st="${CSS.escape(st.name)}"]`);
+    if(!path){
+      path=document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('data-st',st.name);
+      path.setAttribute('class','sp');
+      path.setAttribute('d',st.d);
+      svg.appendChild(path);
+
+      // State label for large states
+      const bbox=path.getBBox();
+      if(bbox.width>30){
+        const tx=document.createElementNS('http://www.w3.org/2000/svg','text');
+        tx.setAttribute('x',bbox.x+bbox.width/2);
+        tx.setAttribute('y',bbox.y+bbox.height/2+3);
+        tx.setAttribute('text-anchor','middle');
+        tx.setAttribute('font-size','7');
+        tx.setAttribute('fill','rgba(255,255,255,0.82)');
+        tx.setAttribute('font-family','IBM Plex Sans, sans-serif');
+        tx.setAttribute('pointer-events','none');
+        tx.textContent=st.name.split(' ')[0];
+        svg.appendChild(tx);
+      }
+
+      const wrap=svg.parentElement;
+      path.addEventListener('mouseenter',e=>{
+        const s=stScore(st);
+        const val=(s*TMULTS[tab]).toFixed(1);
+        const sev=SEVW[Math.min(3,Math.floor(s/.25))];
+        document.getElementById('tip-n').textContent=st.name;
+        document.getElementById('tip-l').textContent=TLBLS[tab];
+        document.getElementById('tip-v').textContent=val+' '+TUNITS[tab];
+        document.getElementById('tip-s').textContent=sev;
+        const tip=document.getElementById('tip');
+        const wr=wrap.getBoundingClientRect();
+        const pe=path.getBoundingClientRect();
+        const tx=pe.left-wr.left+pe.width/2+10;
+        const ty=pe.top-wr.top+pe.height/2-20;
+        tip.style.left=Math.min(tx,wrap.offsetWidth-180)+'px';
+        tip.style.top=Math.max(ty,4)+'px';
+        tip.style.display='block';
+        path.setAttribute('stroke','rgba(26,26,24,0.7)');
+        path.setAttribute('stroke-width','1.4');
+      });
+      path.addEventListener('mouseleave',()=>{
+        document.getElementById('tip').style.display='none';
+        path.setAttribute('stroke','rgba(255,255,255,.75)');
+        path.setAttribute('stroke-width','.7');
+      });
+    }
+    path.setAttribute('fill',scCol(stScore(st)));
+  });
+
+  // Water labels
+  if(!svg.querySelector('.water-label')){
+    const wlbls=[{x:450,y:350,t:'Bay of Bengal'},{x:36,y:310,t:'Arabian\nSea'},{x:250,y:575,t:'Indian Ocean'}];
+    wlbls.forEach(({x,y,t})=>{
+      t.split('\n').forEach((line,i)=>{
+        const tx=document.createElementNS('http://www.w3.org/2000/svg','text');
+        tx.setAttribute('x',x); tx.setAttribute('y',y+i*12);
+        tx.setAttribute('font-size','8.5');
+        tx.setAttribute('fill','rgba(30,64,175,0.5)');
+        tx.setAttribute('font-family','IBM Plex Mono, monospace');
+        tx.setAttribute('text-anchor','middle');
+        tx.setAttribute('class','water-label');
+        tx.textContent=line;
+        svg.appendChild(tx);
+      });
+    });
+  }
+  updateLeg();
+}
+
+function setTab(i,btn){
+  tab=i;
+  document.querySelectorAll('.mtab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderMap();
+}
+function updateLeg(){
+  document.getElementById('mleg').innerHTML=
+    SEVW.map((l,i)=>`<div class="li"><div class="ls" style="background:${RAMPS[tab][i]}"></div>${l}</div>`).join('');
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+(async()=>{
+  renderMap();
+  try{
+    const r=await fetch('/predict',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({forest_cover:20,co2_emissions:85,soil_moisture:30,monsoon_intensity:50,
+        urbanisation_rate:90,glacier_melt:10,latitude:28.61,longitude:77.20,elevation:216,coastal:0})});
+    if(!r.ok)throw 0;
+    render(await r.json());
+    setSrv(true);
+  }catch(e){document.getElementById('err').classList.add('show');setSrv(false);}
+  document.querySelectorAll('.pbtn').forEach(b=>{
+    if(b.textContent.trim().toLowerCase()==='delhi')b.classList.add('on');
+  });
+})();
+async function loadCities() {
+  const res = await fetch('/cities');
+  const cities = await res.json();
+
+  const sel = document.getElementById('city-select');
+
+  cities.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c;
+    opt.textContent = c;
+    sel.appendChild(opt);
+  });
+}
+
+async function loadCity() {
+  const city = document.getElementById('city-select').value;
+  const res = await fetch('/city-data?name=' + city);
+  const data = await res.json();
+
+  Object.assign(S, data);
+
+  for (let k of ["forest","co2","moisture","monsoon","urban","glacier"]) {
+    document.getElementById("sl-" + k).value = S[k];
+    document.getElementById("n-" + k).textContent = S[k] + "%";
+  }
+
+  predict();
+}
+
+window.onload = async () => {
+  await loadCities();
+  predict();
+};
+function setSrv(ok){
+  const txt = document.getElementById('srvtxt');
+  const led = document.getElementById('led');
+
+  if(!txt || !led) return;
+
+  if(ok){
+    txt.textContent = "online";
+    led.style.background = "#00ff88";
+  }else{
+    txt.textContent = "offline";
+    led.style.background = "#ff4d4d";
+  }
+}
+</script>
+</body>
+</html>

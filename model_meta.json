@@ -1,0 +1,65 @@
+{
+  "model_type": "MultiOutputRegressor(GradientBoostingRegressor)",
+  "n_estimators": 200,
+  "features": [
+    "forest_cover",
+    "co2_emissions",
+    "soil_moisture",
+    "monsoon_intensity",
+    "urbanisation_rate",
+    "glacier_melt",
+    "latitude",
+    "longitude",
+    "elevation",
+    "coastal"
+  ],
+  "targets": [
+    "flood_risk",
+    "temp_peak",
+    "drought_index",
+    "sea_level_risk"
+  ],
+  "feature_ranges": {
+    "forest_cover": [
+      0,
+      100
+    ],
+    "co2_emissions": [
+      0,
+      100
+    ],
+    "soil_moisture": [
+      0,
+      100
+    ],
+    "monsoon_intensity": [
+      0,
+      100
+    ],
+    "urbanisation_rate": [
+      0,
+      100
+    ],
+    "glacier_melt": [
+      0,
+      100
+    ],
+    "latitude": [
+      8,
+      37
+    ],
+    "longitude": [
+      68,
+      97
+    ],
+    "elevation": [
+      0,
+      3500
+    ],
+    "coastal": [
+      0,
+      1
+    ]
+  },
+  "output_scale": "0.0 - 1.0 (multiply flood/drought by 10, temp by 45\u00b0C, sea by 12cm/yr)"
+}
