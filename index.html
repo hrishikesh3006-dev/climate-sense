@@ -3,738 +3,2301 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>India Climate Risk</title>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>India Climate Linear Regression Workbench</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root {
-  --ink:      #1a1a18;
-  --ink2:     #3d3d3a;
-  --ink3:     #8a8a85;
-  --paper:    #f7f5f0;
-  --paper2:   #edeae3;
-  --paper3:   #e3dfd6;
-  --line:     rgba(26,26,24,0.10);
-  --line2:    rgba(26,26,24,0.18);
-  --green:    #2d6a4f;
-  --green-l:  #d8f3dc;
-  --amber:    #b45309;
-  --amber-l:  #fef3c7;
-  --orange:   #c2410c;
-  --orange-l: #ffedd5;
-  --red:      #991b1b;
-  --red-l:    #fee2e2;
-  --serif:    'Instrument Serif', Georgia, serif;
-  --sans:     'IBM Plex Sans', system-ui, sans-serif;
-  --mono:     'IBM Plex Mono', 'Courier New', monospace;
+:root{
+  --paper:#f6f4ef;
+  --surface:#ffffff;
+  --well:#ece8df;
+  --well2:#e2ddd2;
+  --ink:#181816;
+  --ink2:#4a4842;
+  --ink3:#7a776e;
+  --rule:#d7d2c6;
+  --rule2:#bfb8a8;
+  --cobalt:#1e40af;
+  --cobalt-l:#dbeafe;
+  --vermilion:#b91c1c;
+  --vermilion-l:#fee2e2;
+  --forest:#166534;
+  --forest-l:#dcfce7;
+  --ochre:#b45309;
+  --ochre-l:#fef3c7;
+  --orange:#c2410c;
+  --orange-l:#ffedd5;
+  --serif:'Instrument Serif',Georgia,serif;
+  --sans:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-html{font-size:15px;}
-body{font-family:var(--sans);background:var(--paper);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased;}
+html{font-size:14px;background:var(--paper);color:var(--ink);}
+body{
+  font-family:var(--sans);
+  background:var(--paper);
+  color:var(--ink);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+}
 
-.page{max-width:1340px;margin:0 auto;padding:0 28px 80px;}
+.wrap{max-width:1420px;margin:0 auto;padding:0 24px 64px;}
 
-/* Header */
-.hdr{border-bottom:1px solid var(--line2);padding:26px 0 20px;margin-bottom:32px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;opacity:0;animation:rise .5s .05s ease forwards;}
-.hdr-l span{font-size:11px;font-family:var(--mono);color:var(--ink3);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:5px;}
-.hdr-l h1{font-family:var(--serif);font-size:2rem;font-weight:400;font-style:italic;letter-spacing:-.01em;line-height:1.15;}
-.srv{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;color:var(--ink3);padding:6px 12px;border:1px solid var(--line2);border-radius:4px;background:var(--paper2);}
-.led{width:6px;height:6px;border-radius:50%;background:var(--ink3);flex-shrink:0;}
-.led.on{background:var(--green);animation:blink 2.5s ease-in-out infinite;}
-.led.off{background:var(--red);}
-@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+/* Masthead */
+.masthead{
+  display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
+  padding:20px 0 14px;border-bottom:1px solid var(--ink);margin-bottom:0;
+}
+.mh-kicker{
+  font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--ink3);margin-bottom:4px;
+}
+.mh-title{
+  font-family:var(--serif);font-size:2.05rem;font-weight:400;font-style:italic;
+  line-height:1.05;letter-spacing:-.01em;
+}
+.mh-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.status-box{
+  display:inline-flex;align-items:center;gap:7px;padding:5px 10px;
+  border:1px solid var(--rule2);background:var(--surface);border-radius:3px;
+  font-family:var(--mono);font-size:11px;color:var(--ink2);
+}
+.led{width:7px;height:7px;border-radius:50%;background:var(--ink3);}
+.led.on{background:var(--forest);}
+.led.off{background:var(--vermilion);}
 
-/* Presets */
-.presets{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:28px;opacity:0;animation:rise .5s .1s ease forwards;}
-.pre-lbl{font-size:11px;font-family:var(--mono);color:var(--ink3);letter-spacing:.06em;text-transform:uppercase;margin-right:3px;}
-.pbtn{font-family:var(--sans);font-size:13px;padding:5px 13px;border-radius:3px;border:1px solid var(--line2);background:var(--paper2);color:var(--ink2);cursor:pointer;transition:all .15s;}
-.pbtn:hover{background:var(--paper3);color:var(--ink);}
-.pbtn.on{background:var(--ink);color:var(--paper);border-color:var(--ink);}
-.pbtn.rst{color:var(--ink3);font-size:12px;}
+/* Primary Navigation Tabs */
+.nav-tabs{
+  display:flex;gap:0;border-bottom:1px solid var(--rule2);margin-bottom:20px;
+  overflow-x:auto;background:var(--paper);
+}
+.nav-tab{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;
+  padding:11px 16px;border:none;background:transparent;color:var(--ink3);
+  cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;
+  transition:color .12s,border-color .12s;
+}
+.nav-tab:hover{color:var(--ink);}
+.nav-tab.active{color:var(--ink);font-weight:500;border-bottom-color:var(--ink);}
 
-/* Grid */
-.grid{display:grid;grid-template-columns:295px 1fr;gap:24px;align-items:start;}
+.view{display:none;}
+.view.active{display:block;}
 
-/* Panel */
-.panel{background:var(--paper);border:1px solid var(--line2);border-radius:6px;padding:20px;opacity:0;animation:rise .5s .15s ease forwards;}
-.ptitle{font-size:10px;font-family:var(--mono);color:var(--ink3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:18px;padding-bottom:11px;border-bottom:1px solid var(--line);}
+/* Shared controls */
+.ctrl-bar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px 14px;background:var(--well);border:1px solid var(--rule);
+  border-radius:3px;margin-bottom:16px;
+}
+.ctrl-lbl{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink2);white-space:nowrap;
+}
+select,input[type=text]{
+  font-family:var(--sans);font-size:13px;padding:6px 10px;
+  background:var(--surface);border:1px solid var(--rule2);border-radius:3px;
+  color:var(--ink);outline:none;
+}
+select:focus,input[type=text]:focus{border-color:var(--ink);}
+.btn{
+  font-family:var(--mono);font-size:11px;padding:6px 11px;
+  border:1px solid var(--rule2);background:var(--surface);color:var(--ink);
+  border-radius:3px;cursor:pointer;transition:background .12s,border-color .12s;
+}
+.btn:hover{background:var(--well2);border-color:var(--ink2);}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+.btn.primary:hover{background:#2d2d29;}
+.btn.sm{padding:4px 8px;font-size:10.5px;}
+.seg{display:inline-flex;border:1px solid var(--rule2);border-radius:3px;overflow:hidden;background:var(--surface);}
+.seg button{
+  font-family:var(--mono);font-size:11px;padding:5px 10px;border:none;
+  background:transparent;color:var(--ink2);cursor:pointer;border-right:1px solid var(--rule);
+}
+.seg button:last-child{border-right:none;}
+.seg button.on{background:var(--ink);color:var(--paper);}
 
-/* Params */
-.prm{margin-bottom:16px;}
-.prm-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
-.prm-name{font-size:13px;font-weight:500;}
-.prm-num{font-family:var(--mono);font-size:12px;color:var(--ink3);transition:color .2s;}
-.prm-num.d{color:var(--amber);font-weight:500;}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:2px;border-radius:1px;background:var(--paper3);outline:none;cursor:pointer;}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2.5px solid var(--paper);box-shadow:0 0 0 1px var(--ink);cursor:pointer;transition:transform .15s;}
-input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.2);}
-input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ink);border:2.5px solid var(--paper);cursor:pointer;}
-.prm-sub{font-size:11px;color:var(--ink3);margin-top:4px;}
-.rule{height:1px;background:var(--line);margin:18px 0;}
+/* Panels & Headers */
+.panel{
+  background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:16px;
+}
+.panel-well{background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:16px;}
+.phead{
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;
+  padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--rule);
+}
+.ptitle{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);
+  font-weight:500;
+}
+.psub{font-family:var(--mono);font-size:11px;color:var(--ink3);}
 
-/* Location cells */
-.loc{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
-.lc{background:var(--paper2);border-radius:4px;padding:8px 10px;}
-.lc-lbl{font-size:10px;font-family:var(--mono);color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;}
-.lc-val{font-size:14px;font-weight:500;font-family:var(--mono);}
+/* View 1: Simulator Grid */
+.sim-grid{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start;}
+.prm{margin-bottom:13px;}
+.prm-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;}
+.prm-name{font-size:12.5px;font-weight:500;}
+.prm-val{font-family:var(--mono);font-size:11.5px;color:var(--ink2);}
+.prm-val.mod{color:var(--ochre);font-weight:500;}
+.slider-wrap{position:relative;}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:3px;
+  background:var(--rule2);border-radius:1px;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:13px;height:13px;border-radius:50%;
+  background:var(--ink);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--ink);
+}
+input[type=range]::-moz-range-thumb{
+  width:13px;height:13px;border-radius:50%;
+  background:var(--ink);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--ink);
+}
+.prm-sub{font-size:11px;color:var(--ink3);margin-top:3px;}
 
-/* Right col */
-.right{display:flex;flex-direction:column;gap:18px;}
+.loc-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;}
+.loc-cell{background:var(--well);border:1px solid var(--rule);border-radius:3px;padding:7px 9px;}
+.loc-lbl{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);}
+.loc-val{font-family:var(--mono);font-size:12.5px;font-weight:500;margin-top:2px;}
 
-/* Cards */
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;opacity:0;animation:rise .5s .2s ease forwards;}
-.card{background:var(--paper);border:1px solid var(--line2);border-radius:6px;padding:16px 14px 14px;position:relative;overflow:hidden;transition:border-color .3s;}
-.stripe{position:absolute;top:0;left:0;right:0;height:3px;border-radius:6px 6px 0 0;transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.4,0,.2,1),background .3s;}
-.card.rdy .stripe{transform:scaleX(1);}
-.c-ico{font-size:15px;margin-bottom:8px;opacity:.65;}
-.c-lbl{font-size:10px;font-family:var(--mono);color:var(--ink3);letter-spacing:.08em;text-transform:uppercase;}
-.c-val{font-family:var(--mono);font-size:1.9rem;font-weight:500;line-height:1.1;margin:4px 0 2px;transition:color .3s;}
-.c-unit{font-size:11px;color:var(--ink3);font-family:var(--mono);}
-.c-bar-bg{height:2px;background:var(--paper3);border-radius:1px;margin:11px 0 9px;overflow:hidden;}
-.c-bar{height:100%;border-radius:1px;width:0%;transition:width .55s cubic-bezier(.4,0,.2,1),background .3s;}
-.c-sev{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-family:var(--mono);font-weight:500;letter-spacing:.04em;padding:3px 8px;border-radius:3px;transition:all .3s;}
-.c-sev-dot{width:5px;height:5px;border-radius:50%;}
+/* KPI Cards */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+.kpi{
+  background:var(--surface);border:1px solid var(--rule);border-top:3px solid var(--ink3);
+  border-radius:3px;padding:12px 13px;cursor:pointer;transition:border-color .15s,background .15s;
+}
+.kpi:hover{border-color:var(--ink2);}
+.kpi.focused{background:#fcfbf8;outline:1px solid var(--ink);outline-offset:-1px;}
+.kpi.tl{border-top-color:var(--forest);}
+.kpi.tm{border-top-color:var(--ochre);}
+.kpi.th{border-top-color:var(--orange);}
+.kpi.ts{border-top-color:var(--vermilion);}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.kpi-lbl{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3);}
+.kpi-sev{font-family:var(--mono);font-size:10px;font-weight:500;padding:2px 6px;border-radius:2px;}
+.tl .kpi-sev{background:var(--forest-l);color:var(--forest);}
+.tm .kpi-sev{background:var(--ochre-l);color:var(--ochre);}
+.th .kpi-sev{background:var(--orange-l);color:var(--orange);}
+.ts .kpi-sev{background:var(--vermilion-l);color:var(--vermilion);}
+.kpi-num-row{display:flex;align-items:baseline;gap:6px;}
+.kpi-val{font-family:var(--mono);font-size:1.75rem;font-weight:500;line-height:1.05;}
+.kpi-unit{font-family:var(--mono);font-size:11px;color:var(--ink3);}
+.kpi-meta{font-family:var(--mono);font-size:10.5px;color:var(--ink3);margin-top:7px;display:flex;justify-content:space-between;gap:6px;}
+.kpi-delta{font-weight:500;}
+.kpi-delta.pos{color:var(--vermilion);}
+.kpi-delta.neg{color:var(--forest);}
 
-/* Severity tokens */
-.tl .stripe,.tl .c-bar{background:var(--green);}
-.tl .c-val{color:var(--green);}
-.tl .c-sev{background:var(--green-l);color:var(--green);}
-.tl .c-sev-dot{background:var(--green);}
+.sim-split{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;align-items:start;}
 
-.tm .stripe,.tm .c-bar{background:var(--amber);}
-.tm .c-val{color:var(--amber);}
-.tm .c-sev{background:var(--amber-l);color:var(--amber);}
-.tm .c-sev-dot{background:var(--amber);}
-
-.th .stripe,.th .c-bar{background:var(--orange);}
-.th .c-val{color:var(--orange);}
-.th .c-sev{background:var(--orange-l);color:var(--orange);}
-.th .c-sev-dot{background:var(--orange);}
-
-.ts .stripe,.ts .c-bar{background:var(--red);}
-.ts .c-val{color:var(--red);}
-.ts .c-sev{background:var(--red-l);color:var(--red);}
-.ts .c-sev-dot{background:var(--red);}
-
-@keyframes flip{from{opacity:0;transform:translateY(-5px);}to{opacity:1;transform:translateY(0);}}
-.flp{animation:flip .2s ease forwards;}
-
-/* Alert */
-.alert{display:flex;align-items:flex-start;gap:11px;padding:13px 15px;border-radius:6px;border:1px solid transparent;font-size:13px;line-height:1.5;transition:all .4s;opacity:0;animation:rise .5s .25s ease forwards;}
-.al-ico{font-size:13px;margin-top:1px;flex-shrink:0;}
-.al-b strong{font-weight:500;display:block;}
-.al-b p{font-size:12px;margin-top:1px;}
-.alert.tl{background:var(--green-l);border-color:rgba(45,106,79,.18);color:var(--green);}
-.alert.tm{background:var(--amber-l);border-color:rgba(180,83,9,.18);color:var(--amber);}
-.alert.th{background:var(--orange-l);border-color:rgba(194,65,12,.18);color:var(--orange);}
-.alert.ts{background:var(--red-l);border-color:rgba(153,27,27,.18);color:var(--red);}
-.alert.tl .al-b p,.alert.tm .al-b p,.alert.th .al-b p,.alert.ts .al-b p{color:inherit;opacity:.85;}
-
-/* Map panel */
-.mpanel{background:var(--paper);border:1px solid var(--line2);border-radius:6px;padding:20px;opacity:0;animation:rise .5s .3s ease forwards;}
-.mtop{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
-.mtitle{font-size:10px;font-family:var(--mono);color:var(--ink3);letter-spacing:.1em;text-transform:uppercase;}
-.mtabs{display:flex;gap:4px;flex-wrap:wrap;}
-.mtab{font-size:11px;font-family:var(--mono);padding:5px 11px;border:1px solid var(--line2);background:var(--paper2);border-radius:3px;cursor:pointer;color:var(--ink3);transition:all .15s;letter-spacing:.03em;}
-.mtab:hover{color:var(--ink);background:var(--paper3);}
-.mtab.on{background:var(--ink);color:var(--paper);border-color:var(--ink);}
-
-.mwrap{position:relative;background:#e8f0f8;border-radius:4px;overflow:hidden;border:1px solid var(--line);}
+/* Map */
+.mwrap{position:relative;background:#e6eff6;border:1px solid var(--rule);border-radius:3px;overflow:hidden;}
 #msvg{display:block;width:100%;height:auto;}
+.sp{stroke:rgba(255,255,255,.78);stroke-width:.7;cursor:pointer;}
+.sp:hover{stroke:var(--ink);stroke-width:1.2;}
+.city-dot{cursor:pointer;}
+.tip{
+  position:absolute;background:var(--surface);border:1px solid var(--ink2);border-radius:3px;
+  padding:8px 10px;pointer-events:none;display:none;z-index:20;min-width:165px;
+  font-size:12px;
+}
+.tip-n{font-weight:600;margin-bottom:1px;}
+.tip-st{font-family:var(--mono);font-size:10.5px;color:var(--ink3);margin-bottom:5px;}
+.tip-r{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:11px;margin-bottom:1px;}
 
-/* SVG map */
-.sp{stroke:rgba(255,255,255,.75);stroke-width:.7;cursor:pointer;transition:opacity .15s,stroke-width .15s,stroke .15s;}
-.sp:hover{stroke:#1a1a18;stroke-width:1.3;opacity:.87;}
-.water-label{pointer-events:none;user-select:none;}
+.mleg{display:flex;gap:12px;flex-wrap:wrap;margin-top:9px;font-family:var(--mono);font-size:10.5px;color:var(--ink3);}
+.li{display:flex;align-items:center;gap:5px;}
+.ls{width:10px;height:10px;border-radius:1px;}
 
-/* Tooltip */
-.tip{position:absolute;background:var(--paper);border:1px solid var(--line2);border-radius:6px;padding:10px 13px;pointer-events:none;display:none;z-index:10;min-width:165px;box-shadow:0 4px 18px rgba(0,0,0,.09);}
-.tip-n{font-size:13px;font-weight:500;margin-bottom:6px;}
-.tip-r{display:flex;justify-content:space-between;gap:14px;font-size:12px;margin-bottom:2px;}
-.tip-l{color:var(--ink3);font-family:var(--mono);}
-.tip-v{font-family:var(--mono);font-weight:500;}
+/* Canvas chart containers */
+.chart-box{position:relative;width:100%;}
+canvas.plot{display:block;width:100%;height:auto;cursor:crosshair;}
+.plot-tip{
+  position:fixed;background:var(--ink);color:var(--paper);padding:7px 10px;border-radius:3px;
+  font-family:var(--mono);font-size:11px;pointer-events:none;display:none;z-index:50;
+  line-height:1.45;max-width:260px;
+}
 
-/* Legend */
-.mleg{display:flex;gap:14px;flex-wrap:wrap;margin-top:11px;padding-top:11px;border-top:1px solid var(--line);}
-.li{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink3);font-family:var(--mono);}
-.ls{width:10px;height:10px;border-radius:2px;}
+/* View 2: GD Lab */
+.gd-readout{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px;
+}
+.stat-tile{
+  background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:9px 11px;
+}
+.stat-k{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);}
+.stat-v{font-family:var(--mono);font-size:1.15rem;font-weight:500;margin-top:3px;}
+.stat-s{font-family:var(--mono);font-size:10px;color:var(--ink3);margin-top:2px;}
 
-/* Error */
-.err{display:none;background:var(--red-l);border:1px solid rgba(153,27,27,.18);border-radius:6px;padding:11px 15px;margin-bottom:20px;font-size:13px;color:var(--red);font-family:var(--mono);}
-.err.show{display:block;}
+.gd-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin-bottom:14px;}
+.eq-banner{
+  font-family:var(--mono);font-size:12px;padding:9px 12px;background:var(--well);
+  border:1px solid var(--rule);border-radius:3px;margin-bottom:14px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+}
 
-@keyframes rise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+/* View 3: Variance & Diagnostics */
+.anova-bar-wrap{margin:10px 0 12px;}
+.anova-track{
+  height:26px;width:100%;background:var(--well);border:1px solid var(--rule2);
+  border-radius:2px;display:flex;overflow:hidden;
+}
+.anova-ssr{
+  background:var(--cobalt);color:#fff;font-family:var(--mono);font-size:11px;
+  display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;
+  transition:width .35s ease;
+}
+.anova-sse{
+  background:#e7c7c2;color:var(--vermilion);font-family:var(--mono);font-size:11px;
+  display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;
+  transition:width .35s ease;
+}
+.anova-legend{
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  font-family:var(--mono);font-size:11px;color:var(--ink2);margin-top:6px;
+}
+.diag-stats{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:14px;}
+.diag-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
 
-@media(max-width:1080px){.cards{grid-template-columns:repeat(2,1fr);}}
-@media(max-width:860px){.grid{grid-template-columns:1fr;}}
-@media(max-width:520px){.cards{grid-template-columns:1fr;}.mtabs{flex-wrap:wrap;}}
+/* View 4: Tables & Coefficients */
+.tbl-wrap{overflow-x:auto;}
+table.reg-tbl{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px;}
+table.reg-tbl th{
+  text-align:right;padding:7px 9px;border-bottom:1.5px solid var(--ink);
+  font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);font-weight:500;
+}
+table.reg-tbl th:first-child{text-align:left;}
+table.reg-tbl td{padding:7px 9px;border-bottom:1px solid var(--rule);text-align:right;}
+table.reg-tbl td:first-child{text-align:left;font-family:var(--sans);font-weight:500;}
+table.reg-tbl tr:hover td{background:var(--well);}
+.vif-warn{color:var(--vermilion);font-weight:600;}
+.sig-stars{color:var(--cobalt);font-weight:600;}
+.err-banner{
+  display:none;background:var(--vermilion-l);border:1px solid rgba(185,28,28,.3);
+  color:var(--vermilion);padding:9px 12px;border-radius:3px;font-family:var(--mono);font-size:12px;
+  margin-bottom:14px;
+}
+.err-banner.show{display:block;}
+.warn-inline{
+  display:none;background:var(--ochre-l);border:1px solid rgba(180,83,9,.3);
+  color:var(--ochre);padding:7px 10px;border-radius:3px;font-family:var(--mono);font-size:11.5px;margin-bottom:10px;
+}
+.warn-inline.show{display:block;}
+
+.chk-lbl{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11px;color:var(--ink2);cursor:pointer;}
+
+@media(max-width:1120px){
+  .kpi-row{grid-template-columns:repeat(2,1fr);}
+  .diag-stats{grid-template-columns:repeat(4,1fr);}
+  .gd-readout{grid-template-columns:repeat(3,1fr);}
+}
+@media(max-width:920px){
+  .sim-grid,.sim-split,.gd-grid,.diag-grid-2{grid-template-columns:1fr;}
+}
+@media(max-width:560px){
+  .kpi-row,.diag-stats,.gd-readout{grid-template-columns:1fr 1fr;}
+}
 </style>
 </head>
 <body>
-<div class="page">
+<div class="wrap">
 
-<header class="hdr">
-  <div class="hdr-l">
-    <span>Predictive Climate System</span>
-    <h1>India Regional Risk Simulator</h1>
-  </div>
-  <div class="srv"><div class="led" id="led"></div><span id="srvtxt">connecting</span></div>
-</header>
+  <header class="masthead">
+    <div>
+      <div class="mh-kicker" id="mhKicker">India Climate Regression Workbench · 891 Cities · OLS / Ridge / Poly-2</div>
+      <h1 class="mh-title">Climate Risk &amp; Linear Regression Studio</h1>
+    </div>
+    <div class="mh-right">
+      <div class="status-box"><span class="led" id="led"></span><span id="srvtxt">connecting</span></div>
+    </div>
+  </header>
 
-<div class="err" id="err">
-  Model server not found — run <code style="font-size:12px;">python climate_predictor.py --serve</code> and refresh.
-</div>
+  <nav class="nav-tabs" role="tablist">
+    <button class="nav-tab active" data-tab="sim" onclick="switchTab('sim', this)">1. Simulator &amp; Attribution</button>
+    <button class="nav-tab" data-tab="gd" onclick="switchTab('gd', this)">2. Gradient Descent Lab</button>
+    <button class="nav-tab" data-tab="diag" onclick="switchTab('diag', this)">3. Variance, R² &amp; Diagnostics</button>
+    <button class="nav-tab" data-tab="coef" onclick="switchTab('coef', this)">4. Coefficients &amp; Models</button>
+  </nav>
 
-<div class="presets">
-  <span class="pre-lbl">Location</span>
-  <select id="city-select" onchange="loadCity()">
-      <option value="">Select City</option>
-  </select>
-</div>
+  <div class="err-banner" id="errBanner">Model server unreachable — run <code>python climate_predictor.py --serve</code> and refresh.</div>
 
-<div class="grid">
-  <div class="panel">
-    <div class="ptitle">Parameters</div>
-    <div class="prm">
-      <div class="prm-top"><span class="prm-name">Forest Cover</span><span class="prm-num" id="n-forest">30%</span></div>
-      <input type="range" min="0" max="100" value="30" step="1" id="sl-forest" oninput="slide('forest',this.value)">
-      <div class="prm-sub">% land covered by forests</div>
-    </div>
-    <div class="prm">
-      <div class="prm-top"><span class="prm-name">CO₂ Emissions</span><span class="prm-num" id="n-co2">50%</span></div>
-      <input type="range" min="0" max="100" value="50" step="1" id="sl-co2" oninput="slide('co2',this.value)">
-      <div class="prm-sub">relative index — 0 pre-industrial, 100 extreme</div>
-    </div>
-    <div class="prm">
-      <div class="prm-top"><span class="prm-name">Soil Moisture</span><span class="prm-num" id="n-moisture">40%</span></div>
-      <input type="range" min="0" max="100" value="40" step="1" id="sl-moisture" oninput="slide('moisture',this.value)">
-      <div class="prm-sub">average soil saturation level</div>
-    </div>
-    <div class="prm">
-      <div class="prm-top"><span class="prm-name">Monsoon Intensity</span><span class="prm-num" id="n-monsoon">60%</span></div>
-      <input type="range" min="0" max="100" value="60" step="1" id="sl-monsoon" oninput="slide('monsoon',this.value)">
-      <div class="prm-sub">seasonal rainfall intensity index</div>
-    </div>
-    <div class="prm">
-      <div class="prm-top"><span class="prm-name">Urbanisation Rate</span><span class="prm-num" id="n-urban">45%</span></div>
-      <input type="range" min="0" max="100" value="45" step="1" id="sl-urban" oninput="slide('urban',this.value)">
-      <div class="prm-sub">% of area classified as urban</div>
-    </div>
-    <div class="prm">
-      <div class="prm-top"><span class="prm-name">Glacier Melt Rate</span><span class="prm-num" id="n-glacier">35%</span></div>
-      <input type="range" min="0" max="100" value="35" step="1" id="sl-glacier" oninput="slide('glacier',this.value)">
-      <div class="prm-sub">Himalayan glacier melt index</div>
-    </div>
-    <div class="rule"></div>
-    <div class="ptitle" style="margin-bottom:12px;">Location</div>
-    <div class="loc">
-      <div class="lc"><div class="lc-lbl">Latitude</div><div class="lc-val" id="l-lat">28.6°N</div></div>
-      <div class="lc"><div class="lc-lbl">Longitude</div><div class="lc-val" id="l-lon">77.2°E</div></div>
-      <div class="lc"><div class="lc-lbl">Elevation</div><div class="lc-val" id="l-elev">216m</div></div>
-      <div class="lc"><div class="lc-lbl">Coastal</div><div class="lc-val" id="l-coast">No</div></div>
-    </div>
-  </div>
-
-  <div class="right">
-    <div class="cards">
-      <div class="card tl" id="c-flood">
-        <div class="stripe"></div>
-        <div class="c-ico">🌊</div>
-        <div class="c-lbl">Flood Risk</div>
-        <div class="c-val" id="v-flood">—</div>
-        <div class="c-unit">out of 10</div>
-        <div class="c-bar-bg"><div class="c-bar" id="b-flood"></div></div>
-        <div class="c-sev"><span class="c-sev-dot"></span><span id="sv-flood">—</span></div>
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: SIMULATOR & ATTRIBUTION                                       -->
+  <!-- ===================================================================== -->
+  <section id="view-sim" class="view active">
+    <div class="ctrl-bar">
+      <span class="ctrl-lbl">City</span>
+      <input type="text" id="citySearch" placeholder="Filter 891 cities or states..." oninput="filterCities(this.value)" style="width:215px;">
+      <select id="citySelect" onchange="loadCity(this.value)" style="min-width:240px;flex:1;max-width:340px;">
+        <option value="">Select a city...</option>
+      </select>
+      <button class="btn sm" onclick="resetCity()">Reset to City Baseline</button>
+      <span style="flex:1;"></span>
+      <span class="ctrl-lbl">Model</span>
+      <div class="seg" id="simModelSeg">
+        <button class="on" onclick="setSimModel('ols', this)">OLS Linear</button>
+        <button onclick="setSimModel('ridge', this)">Ridge L2</button>
+        <button onclick="setSimModel('poly', this)">Poly Deg-2</button>
       </div>
-      <div class="card tl" id="c-temp">
-        <div class="stripe"></div>
-        <div class="c-ico">🌡</div>
-        <div class="c-lbl">Peak Temperature</div>
-        <div class="c-val" id="v-temp">—</div>
-        <div class="c-unit">degrees celsius</div>
-        <div class="c-bar-bg"><div class="c-bar" id="b-temp"></div></div>
-        <div class="c-sev"><span class="c-sev-dot"></span><span id="sv-temp">—</span></div>
-      </div>
-      <div class="card tl" id="c-drought">
-        <div class="stripe"></div>
-        <div class="c-ico">🏜</div>
-        <div class="c-lbl">Drought Index</div>
-        <div class="c-val" id="v-drought">—</div>
-        <div class="c-unit">out of 10</div>
-        <div class="c-bar-bg"><div class="c-bar" id="b-drought"></div></div>
-        <div class="c-sev"><span class="c-sev-dot"></span><span id="sv-drought">—</span></div>
-      </div>
-      <div class="card tl" id="c-sea">
-        <div class="stripe"></div>
-        <div class="c-ico">🏖</div>
-        <div class="c-lbl">Sea Level Rise</div>
-        <div class="c-val" id="v-sea">—</div>
-        <div class="c-unit">cm per year</div>
-        <div class="c-bar-bg"><div class="c-bar" id="b-sea"></div></div>
-        <div class="c-sev"><span class="c-sev-dot"></span><span id="sv-sea">—</span></div>
-      </div>
+      <span class="psub" id="cityMeta">loading...</span>
     </div>
 
-    <div class="alert tl" id="alert">
-      <div class="al-ico" id="al-ico">○</div>
-      <div class="al-b">
-        <strong id="al-h">Awaiting prediction</strong>
-        <p id="al-p">Select a location preset or adjust parameters to run the model.</p>
-      </div>
-    </div>
+    <div class="sim-grid">
+      <aside class="panel">
+        <div class="phead">
+          <span class="ptitle">Environmental Predictors</span>
+          <span class="psub" id="sliderBadge">baseline</span>
+        </div>
 
-    <div class="mpanel">
-      <div class="mtop">
-        <span class="mtitle">Regional Risk Map</span>
-        <div class="mtabs">
-          <button class="mtab on" onclick="setTab(0,this)">Flood</button>
-          <button class="mtab" onclick="setTab(1,this)">Temperature</button>
-          <button class="mtab" onclick="setTab(2,this)">Drought</button>
-          <button class="mtab" onclick="setTab(3,this)">Sea Level</button>
+        <div class="prm">
+          <div class="prm-top"><span class="prm-name">Forest Cover</span><span class="prm-val" id="n-forest">20%</span></div>
+          <input type="range" min="0" max="100" step="1" value="20" id="sl-forest" oninput="slide('forest', this.value)">
+          <div class="prm-sub">FSI district forest cover (% geo area)</div>
+        </div>
+        <div class="prm">
+          <div class="prm-top"><span class="prm-name">CO₂ / AQI Index</span><span class="prm-val" id="n-co2">57%</span></div>
+          <input type="range" min="0" max="100" step="1" value="57" id="sl-co2" oninput="slide('co2', this.value)">
+          <div class="prm-sub">Air quality &amp; emissions proxy (0–100)</div>
+        </div>
+        <div class="prm">
+          <div class="prm-top"><span class="prm-name">Soil Moisture</span><span class="prm-val" id="n-moisture">20%</span></div>
+          <input type="range" min="0" max="100" step="1" value="20" id="sl-moisture" oninput="slide('moisture', this.value)">
+          <div class="prm-sub">Hydrological soil retention index (%)</div>
+        </div>
+        <div class="prm">
+          <div class="prm-top"><span class="prm-name">Monsoon Intensity</span><span class="prm-val" id="n-monsoon">23%</span></div>
+          <input type="range" min="0" max="100" step="1" value="23" id="sl-monsoon" oninput="slide('monsoon', this.value)">
+          <div class="prm-sub">Annual &amp; seasonal precipitation index</div>
+        </div>
+        <div class="prm">
+          <div class="prm-top"><span class="prm-name">Urbanisation Rate</span><span class="prm-val" id="n-urban">50%</span></div>
+          <input type="range" min="0" max="100" step="1" value="50" id="sl-urban" oninput="slide('urban', this.value)">
+          <div class="prm-sub">Impervious urban density &amp; population</div>
+        </div>
+        <div class="prm">
+          <div class="prm-top"><span class="prm-name">Glacier Melt Index</span><span class="prm-val" id="n-glacier">52%</span></div>
+          <input type="range" min="0" max="100" step="1" value="52" id="sl-glacier" oninput="slide('glacier', this.value)">
+          <div class="prm-sub">Himalayan runoff &amp; proximity factor</div>
+        </div>
+
+        <div class="phead" style="margin-top:16px;"><span class="ptitle">Fixed Geospatial Terms</span></div>
+        <div class="loc-grid">
+          <div class="loc-cell"><div class="loc-lbl">Latitude</div><div class="loc-val" id="l-lat">—</div></div>
+          <div class="loc-cell"><div class="loc-lbl">Longitude</div><div class="loc-val" id="l-lon">—</div></div>
+          <div class="loc-cell"><div class="loc-lbl">Elevation</div><div class="loc-val" id="l-elev">—</div></div>
+          <div class="loc-cell"><div class="loc-lbl">Coastal</div><div class="loc-val" id="l-coast">—</div></div>
+        </div>
+      </aside>
+
+      <div>
+        <div class="kpi-row">
+          <div class="kpi tl focused" id="c-flood_risk" onclick="focusSimTarget('flood_risk')">
+            <div class="kpi-top"><span class="kpi-lbl">Flood Risk</span><span class="kpi-sev" id="sv-flood_risk">—</span></div>
+            <div class="kpi-num-row"><span class="kpi-val" id="v-flood_risk">—</span><span class="kpi-unit">/ 10</span></div>
+            <div class="kpi-meta"><span id="pi-flood_risk">95% PI: —</span><span class="kpi-delta" id="dl-flood_risk"></span></div>
+          </div>
+          <div class="kpi tl" id="c-temp_peak" onclick="focusSimTarget('temp_peak')">
+            <div class="kpi-top"><span class="kpi-lbl">Peak Temperature</span><span class="kpi-sev" id="sv-temp_peak">—</span></div>
+            <div class="kpi-num-row"><span class="kpi-val" id="v-temp_peak">—</span><span class="kpi-unit">°C</span></div>
+            <div class="kpi-meta"><span id="pi-temp_peak">95% PI: —</span><span class="kpi-delta" id="dl-temp_peak"></span></div>
+          </div>
+          <div class="kpi tl" id="c-drought_index" onclick="focusSimTarget('drought_index')">
+            <div class="kpi-top"><span class="kpi-lbl">Drought Index</span><span class="kpi-sev" id="sv-drought_index">—</span></div>
+            <div class="kpi-num-row"><span class="kpi-val" id="v-drought_index">—</span><span class="kpi-unit">/ 10</span></div>
+            <div class="kpi-meta"><span id="pi-drought_index">95% PI: —</span><span class="kpi-delta" id="dl-drought_index"></span></div>
+          </div>
+          <div class="kpi tl" id="c-sea_level_risk" onclick="focusSimTarget('sea_level_risk')">
+            <div class="kpi-top"><span class="kpi-lbl">Sea Level Rise</span><span class="kpi-sev" id="sv-sea_level_risk">—</span></div>
+            <div class="kpi-num-row"><span class="kpi-val" id="v-sea_level_risk">—</span><span class="kpi-unit">cm/yr</span></div>
+            <div class="kpi-meta"><span id="pi-sea_level_risk">95% PI: —</span><span class="kpi-delta" id="dl-sea_level_risk"></span></div>
+          </div>
+        </div>
+
+        <div class="sim-split">
+          <div class="panel">
+            <div class="phead">
+              <span class="ptitle" id="wfTitle">Linear Attribution · Flood Risk</span>
+              <span class="psub" id="wfSub">ŷ = ȳ + Σ βⱼ(xⱼ − x̄ⱼ)</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="cvWaterfall" class="plot" width="560" height="400"></canvas>
+            </div>
+            <div class="psub" style="margin-top:8px;" id="wfNote">
+              Click any metric card above to inspect how each linear slope βⱼ shifts the prediction from India's national mean.
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="phead">
+              <span class="ptitle" id="mapTitle">India Risk Map · Flood Risk</span>
+              <div class="seg">
+                <button class="on" onclick="setMapTab(0, this)">Flood</button>
+                <button onclick="setMapTab(1, this)">Temp</button>
+                <button onclick="setMapTab(2, this)">Drought</button>
+                <button onclick="setMapTab(3, this)">Sea</button>
+              </div>
+            </div>
+            <div class="mwrap">
+              <svg id="msvg" viewBox="0 0 520 600" xmlns="http://www.w3.org/2000/svg">
+                <rect width="520" height="600" fill="#e6eff6"/>
+              </svg>
+              <div class="tip" id="tip">
+                <div class="tip-n" id="tip-n"></div>
+                <div class="tip-st" id="tip-st"></div>
+                <div class="tip-r"><span id="tip-l"></span><span id="tip-v"></span></div>
+                <div class="tip-r"><span>Status</span><span id="tip-s"></span></div>
+              </div>
+            </div>
+            <div class="mleg" id="mleg"></div>
+          </div>
         </div>
       </div>
-      <div class="mwrap">
-        <svg id="msvg" viewBox="0 0 520 600" xmlns="http://www.w3.org/2000/svg">
-          <!-- Water background -->
-          <rect width="520" height="600" fill="#cfe5f5"/>
-          <!-- Rough land mass silhouette for context -->
-          <path d="M60,80 L490,80 L490,520 L60,520 Z" fill="#e8efe8" opacity="0.3"/>
-        </svg>
-        <div class="tip" id="tip">
-          <div class="tip-n" id="tip-n"></div>
-          <div class="tip-r"><span class="tip-l" id="tip-l"></span><span class="tip-v" id="tip-v"></span></div>
-          <div class="tip-r"><span class="tip-l">Severity</span><span class="tip-v" id="tip-s"></span></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: GRADIENT DESCENT LAB                                          -->
+  <!-- ===================================================================== -->
+  <section id="view-gd" class="view">
+    <div class="ctrl-bar">
+      <span class="ctrl-lbl">Target Y</span>
+      <select id="gdTarget" onchange="loadGdSimulation()">
+        <option value="temp_peak" selected>Peak Temperature (°C)</option>
+        <option value="flood_risk">Flood Risk (/ 10)</option>
+        <option value="drought_index">Drought Index (/ 10)</option>
+        <option value="sea_level_risk">Sea Level Rise (cm/yr)</option>
+      </select>
+      <span class="ctrl-lbl">Predictor X</span>
+      <select id="gdFeature" onchange="loadGdSimulation()">
+        <option value="co2_emissions">CO₂ / AQI Index</option>
+        <option value="monsoon_intensity">Monsoon Intensity</option>
+        <option value="soil_moisture">Soil Moisture (%)</option>
+        <option value="forest_cover">Forest Cover (%)</option>
+        <option value="urbanisation_rate">Urbanisation Rate (%)</option>
+        <option value="glacier_melt">Glacier Melt Index</option>
+        <option value="elevation">Elevation (m)</option>
+        <option value="latitude">Latitude (°N)</option>
+        <option value="coastal">Coastal (0/1)</option>
+      </select>
+      <span class="ctrl-lbl">Learning Rate α</span>
+      <select id="gdLr" onchange="loadGdSimulation()">
+        <option value="0.01">0.01 (slow)</option>
+        <option value="0.05">0.05 (steady)</option>
+        <option value="0.12" selected>0.12 (optimal)</option>
+        <option value="0.45">0.45 (fast)</option>
+        <option value="0.62">0.62 (10D oscillating)</option>
+        <option value="0.85">0.85 (10D diverging)</option>
+      </select>
+      <button class="btn primary" id="gdPlayBtn" onclick="toggleGdPlay()">Play</button>
+      <button class="btn" onclick="stepGd(1)">Step +1</button>
+      <button class="btn" onclick="resetGd()">Reset</button>
+      <label class="chk-lbl"><input type="checkbox" id="gdShowRes" checked onchange="drawGdPlots()"> Residual stems</label>
+      <label class="chk-lbl"><input type="checkbox" id="gdShowSq" onchange="drawGdPlots()"> Squared error boxes</label>
+    </div>
+
+    <div class="warn-inline" id="gdDivWarn">
+      Divergence detected at this learning rate (α is larger than 2 / λ_max): gradient steps overshoot the parabola and SSE explodes. Lower α to ≤ 0.35 to converge cleanly.
+    </div>
+
+    <div class="eq-banner">
+      <div>
+        <span class="ctrl-lbl" style="margin-right:8px;">Iteration</span>
+        <input type="range" id="gdScrub" min="0" max="80" value="0" style="width:190px;vertical-align:middle;" oninput="scrubGd(this.value)">
+        <strong id="gdIterTxt" style="margin-left:8px;">0 / 80</strong>
+      </div>
+      <div id="gdEqText">ŷ = — + — · x &nbsp;|&nbsp; OLS target: —</div>
+    </div>
+
+    <div class="gd-readout">
+      <div class="stat-tile"><div class="stat-k">Current MSE (Loss)</div><div class="stat-v" id="gdMse">—</div><div class="stat-s" id="gdMseOls">OLS min: —</div></div>
+      <div class="stat-tile"><div class="stat-k">Current SSE</div><div class="stat-v" id="gdSse">—</div><div class="stat-s" id="gdSst">SST: —</div></div>
+      <div class="stat-tile"><div class="stat-k">Explained (SSR)</div><div class="stat-v" id="gdSsr">—</div><div class="stat-s">SSR = SST − SSE</div></div>
+      <div class="stat-tile"><div class="stat-k">1D R² (Current)</div><div class="stat-v" id="gdR2">—</div><div class="stat-s" id="gdR2Ols">OLS R²: —</div></div>
+      <div class="stat-tile"><div class="stat-k">10-Feature R² (Train)</div><div class="stat-v" id="gdMultiR2">—</div><div class="stat-s" id="gdMultiOls">OLS R²: —</div></div>
+      <div class="stat-tile"><div class="stat-k">Slope β₁ / Intercept</div><div class="stat-v" id="gdSlope">—</div><div class="stat-s" id="gdInt">β₀: —</div></div>
+    </div>
+
+    <div class="gd-grid">
+      <div class="panel">
+        <div class="phead">
+          <span class="ptitle">Line Fitting &amp; Minimizing Squared Residuals</span>
+          <span class="psub">solid = GD step · dashed = exact OLS</span>
+        </div>
+        <div class="chart-box"><canvas id="cvGdFit" class="plot" width="660" height="390"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="phead">
+          <span class="ptitle">Cost Function J(θ) = ½ MSE &amp; R² Trajectory</span>
+          <span class="psub">train vs test convergence</span>
+        </div>
+        <div class="chart-box"><canvas id="cvGdLoss" class="plot" width="580" height="390"></canvas></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="phead">
+        <span class="ptitle">10-Feature Standardized Weight Trajectories βⱼ*(t) → OLS Solution</span>
+        <span class="psub">all predictors start at 0 and converge toward closed-form OLS</span>
+      </div>
+      <div class="chart-box"><canvas id="cvGdWeights" class="plot" width="1280" height="280"></canvas></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: VARIANCE, R2 & RESIDUAL DIAGNOSTICS                           -->
+  <!-- ===================================================================== -->
+  <section id="view-diag" class="view">
+    <div class="ctrl-bar">
+      <span class="ctrl-lbl">Target Y</span>
+      <select id="diagTarget" onchange="loadDiagnostics()">
+        <option value="temp_peak" selected>Peak Temperature (°C)</option>
+        <option value="flood_risk">Flood Risk (/ 10)</option>
+        <option value="drought_index">Drought Index (/ 10)</option>
+        <option value="sea_level_risk">Sea Level Rise (cm/yr)</option>
+      </select>
+      <span class="ctrl-lbl">Model</span>
+      <div class="seg" id="diagModelSeg">
+        <button class="on" onclick="setDiagModel('ols', this)">OLS Linear</button>
+        <button onclick="setDiagModel('ridge', this)">Ridge L2</button>
+        <button onclick="setDiagModel('poly', this)">Poly Deg-2</button>
+      </div>
+      <span class="ctrl-lbl">Scatter Predictor X</span>
+      <select id="diagFeature" onchange="loadScatterOnly()">
+        <option value="co2_emissions">CO₂ / AQI Index</option>
+        <option value="monsoon_intensity">Monsoon Intensity</option>
+        <option value="soil_moisture">Soil Moisture (%)</option>
+        <option value="forest_cover">Forest Cover (%)</option>
+        <option value="urbanisation_rate">Urbanisation Rate (%)</option>
+        <option value="glacier_melt">Glacier Melt Index</option>
+        <option value="elevation">Elevation (m)</option>
+        <option value="latitude">Latitude (°N)</option>
+        <option value="longitude">Longitude (°E)</option>
+        <option value="coastal">Coastal (0/1)</option>
+      </select>
+      <label class="chk-lbl"><input type="checkbox" id="diagShowStems" checked onchange="drawDiagScatter()"> Show residual stems</label>
+    </div>
+
+    <div class="panel" style="margin-bottom:14px;">
+      <div class="phead">
+        <span class="ptitle">ANOVA Variance Decomposition: SST = SSR (Explained) + SSE (Unexplained)</span>
+        <span class="psub" id="anovaSub">n_train = 712 · n_test = 179</span>
+      </div>
+      <div class="anova-bar-wrap">
+        <div class="anova-track">
+          <div class="anova-ssr" id="anovaSsrBar" style="width:50%;">SSR</div>
+          <div class="anova-sse" id="anovaSseBar" style="width:50%;">SSE</div>
+        </div>
+        <div class="anova-legend">
+          <span id="anovaLeg1">SST: —</span>
+          <span id="anovaLeg2">SSR (Explained): —</span>
+          <span id="anovaLeg3">SSE (Residual): —</span>
+          <span id="anovaLeg4">Var(y) = Var(ŷ) + Var(e): —</span>
         </div>
       </div>
-      <div class="mleg" id="mleg"></div>
     </div>
-  </div>
+
+    <div class="diag-stats">
+      <div class="stat-tile"><div class="stat-k">R² (Test)</div><div class="stat-v" id="dsR2Test">—</div><div class="stat-s">out-of-sample</div></div>
+      <div class="stat-tile"><div class="stat-k">R² (Train)</div><div class="stat-v" id="dsR2Train">—</div><div class="stat-s">SSR / SST</div></div>
+      <div class="stat-tile"><div class="stat-k">Adjusted R²</div><div class="stat-v" id="dsAdjR2">—</div><div class="stat-s">df-penalized</div></div>
+      <div class="stat-tile"><div class="stat-k">5-Fold CV R²</div><div class="stat-v" id="dsCvR2">—</div><div class="stat-s" id="dsCvStd">± —</div></div>
+      <div class="stat-tile"><div class="stat-k">RMSE (Test)</div><div class="stat-v" id="dsRmse">—</div><div class="stat-s" id="dsMae">MAE: —</div></div>
+      <div class="stat-tile"><div class="stat-k">Resid Std Err (σ̂)</div><div class="stat-v" id="dsRse">—</div><div class="stat-s">√(SSE / df)</div></div>
+      <div class="stat-tile"><div class="stat-k">F-Statistic</div><div class="stat-v" id="dsFstat">—</div><div class="stat-s" id="dsFpval">p = —</div></div>
+    </div>
+
+    <div class="diag-grid-2">
+      <div class="panel">
+        <div class="phead">
+          <span class="ptitle">Actual vs Predicted (y vs ŷ)</span>
+          <span class="psub">blue = train · red = test · dashed = y = x</span>
+        </div>
+        <div class="chart-box"><canvas id="cvActualPred" class="plot" width="620" height="360"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="phead">
+          <span class="ptitle">Residuals vs Fitted (ŷ vs eᵢ)</span>
+          <span class="psub">solid = local mean · dashed = ±2σ̂ bounds</span>
+        </div>
+        <div class="chart-box"><canvas id="cvResidFitted" class="plot" width="620" height="360"></canvas></div>
+      </div>
+    </div>
+
+    <div class="diag-grid-2">
+      <div class="panel">
+        <div class="phead">
+          <span class="ptitle" id="scTitle">Marginal OLS Fit (X vs Y) with 95% CI &amp; PI</span>
+          <span class="psub" id="scStats">r = — · R² = —</span>
+        </div>
+        <div class="chart-box"><canvas id="cvMarginal" class="plot" width="620" height="360"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="phead">
+          <span class="ptitle">Residual Normality: Histogram + Q-Q Plot</span>
+          <div class="seg">
+            <button class="on" onclick="setNormMode('hist', this)">Histogram + Normal PDF</button>
+            <button onclick="setNormMode('qq', this)">Normal Q-Q Plot</button>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="cvNormPlot" class="plot" width="620" height="360"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 4: COEFFICIENTS, MULTICOLLINEARITY & MODEL COMPARISON            -->
+  <!-- ===================================================================== -->
+  <section id="view-coef" class="view">
+    <div class="ctrl-bar">
+      <span class="ctrl-lbl">Target Y</span>
+      <select id="coefTarget" onchange="loadCoefView()">
+        <option value="temp_peak" selected>Peak Temperature (°C)</option>
+        <option value="flood_risk">Flood Risk (/ 10)</option>
+        <option value="drought_index">Drought Index (/ 10)</option>
+        <option value="sea_level_risk">Sea Level Rise (cm/yr)</option>
+      </select>
+      <span class="psub">Significance: *** p&lt;0.001 · ** p&lt;0.01 · * p&lt;0.05 · VIF &gt; 5 indicates collinearity</span>
+    </div>
+
+    <div class="panel" style="margin-bottom:14px;">
+      <div class="phead">
+        <span class="ptitle" id="coefTblTitle">OLS Parameter Estimates &amp; Variance Inflation Factors</span>
+        <span class="psub" id="coefTblSub">df_resid = —</span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="reg-tbl" id="coefTable">
+          <thead>
+            <tr>
+              <th>Term</th>
+              <th>β (Raw)</th>
+              <th>β* (Std)</th>
+              <th>Std Error</th>
+              <th>t-stat</th>
+              <th>p-value</th>
+              <th>95% Conf. Interval</th>
+              <th>VIF</th>
+              <th>Sig</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="diag-grid-2">
+      <div class="panel">
+        <div class="phead">
+          <span class="ptitle">Standardized Effects β* (OLS vs Ridge Shrinkage)</span>
+          <span class="psub">effect per +1 SD of predictor</span>
+        </div>
+        <div class="chart-box"><canvas id="cvForest" class="plot" width="620" height="380"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="phead">
+          <span class="ptitle">Model Comparison: OLS vs Ridge vs Poly Deg-2</span>
+          <span class="psub">Train / Test / 5-Fold CV R²</span>
+        </div>
+        <div class="chart-box"><canvas id="cvModelComp" class="plot" width="620" height="230"></canvas></div>
+        <div class="tbl-wrap" style="margin-top:10px;">
+          <table class="reg-tbl" id="compTable">
+            <thead>
+              <tr><th>Model</th><th>Train R²</th><th>Test R²</th><th>5-Fold CV R²</th><th>Test RMSE</th><th>Test MAE</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="psub" style="margin-top:8px;" id="polyTopTerms"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="phead">
+        <span class="ptitle">Pearson Correlation Matrix (10 Predictors × 4 Climate Targets)</span>
+        <span class="psub">hover any cell for exact r</span>
+      </div>
+      <div class="chart-box"><canvas id="cvCorr" class="plot" width="1280" height="520"></canvas></div>
+    </div>
+  </section>
+
 </div>
-</div>
+
+<div class="plot-tip" id="plotTip"></div>
 
 <script>
-// ── State ──────────────────────────────────────────────────────────────────
-const S={forest:20,co2:85,moisture:30,monsoon:50,urban:90,glacier:10,lat:28.61,lon:77.20,elevation:216,coastal:0};
-const DEF={...S};
-let tab=0,deb=null;
-
-const PRESETS={
-  mumbai:   {forest:15,co2:75,moisture:50,monsoon:80,urban:95,glacier:5, lat:19.07,lon:72.87,elevation:14, coastal:1},
-  delhi:    {forest:20,co2:85,moisture:30,monsoon:50,urban:90,glacier:10,lat:28.61,lon:77.20,elevation:216,coastal:0},
-  chennai:  {forest:10,co2:65,moisture:45,monsoon:70,urban:80,glacier:2, lat:13.08,lon:80.27,elevation:6,  coastal:1},
-  kolkata:  {forest:12,co2:70,moisture:65,monsoon:85,urban:88,glacier:8, lat:22.57,lon:88.36,elevation:9,  coastal:1},
-  rajasthan:{forest:5, co2:50,moisture:10,monsoon:20,urban:35,glacier:2, lat:27.02,lon:74.21,elevation:370,coastal:0},
-  assam:    {forest:55,co2:30,moisture:80,monsoon:95,urban:20,glacier:40,lat:26.20,lon:92.93,elevation:55, coastal:0},
-  kerala:   {forest:50,co2:40,moisture:75,monsoon:90,urban:45,glacier:3, lat:10.85,lon:76.27,elevation:30, coastal:1},
+// ── Global State ──────────────────────────────────────────────────────────
+let S = {
+  forest_cover: 20, co2_emissions: 57, soil_moisture: 20, monsoon_intensity: 23,
+  urbanisation_rate: 50, glacier_melt: 52, latitude: 28.61, longitude: 77.20,
+  elevation: 216, coastal: 0
 };
+let baseValues = {...S};
+let baselinePred = null;
+let lastPred = null;
+let allCities = [];
+let cityMap = {};
+let selectedCity = null;
+let simModel = 'ols';
+let simFocusTarget = 'flood_risk';
+let mapTab = 0;
+let debTimer = null;
 
-function loadPreset(n){
-  const p=PRESETS[n];if(!p)return;
-  Object.assign(S,p);
-  ['forest','co2','moisture','monsoon','urban','glacier'].forEach(k=>{
-    document.getElementById('sl-'+k).value=S[k];
-    const e=document.getElementById('n-'+k);
-    e.textContent=S[k]+'%';e.classList.remove('d');
+// Diagnostics & GD caches
+let diagCache = {};
+let scatterCache = {};
+let diagModel = 'ols';
+let normMode = 'hist';
+let gdData = null;
+let gdIter = 0;
+let gdTimer = null;
+
+const TARGETS = ['flood_risk', 'temp_peak', 'drought_index', 'sea_level_risk'];
+const SEVS = {Low: 'tl', Moderate: 'tm', High: 'th', Severe: 'ts'};
+const FEAT_SHORT = {
+  forest_cover: 'Forest', co2_emissions: 'CO2/AQI', soil_moisture: 'Moisture',
+  monsoon_intensity: 'Monsoon', urbanisation_rate: 'Urban', glacier_melt: 'Glacier',
+  latitude: 'Lat', longitude: 'Lon', elevation: 'Elev', coastal: 'Coastal'
+};
+const PALETTE10 = [
+  '#1e40af', '#b91c1c', '#166534', '#b45309', '#6d28d9',
+  '#0f766e', '#be185d', '#374151', '#0369a1', '#9a3412'
+];
+
+// ── Tab Navigation ────────────────────────────────────────────────────────
+function switchTab(id, btn) {
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('view-' + id).classList.add('active');
+  if (id === 'gd') {
+    if (!gdData) loadGdSimulation();
+    else drawGdPlots();
+  } else if (id === 'diag') {
+    loadDiagnostics();
+  } else if (id === 'coef') {
+    loadCoefView();
+  } else if (id === 'sim' && lastPred) {
+    drawWaterfall();
+  }
+}
+
+// ── HiDPI Canvas Setup & Hover Tooltip ────────────────────────────────────
+function setupCanvas(canvas, cssHeight) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.parentElement.clientWidth || parseInt(canvas.getAttribute('width'), 10);
+  const h = cssHeight || parseInt(canvas.getAttribute('height'), 10);
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return {ctx, w, h};
+}
+
+function attachHover(canvas, hitFn) {
+  canvas.onmousemove = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const html = hitFn(mx, my);
+    const tip = document.getElementById('plotTip');
+    if (html) {
+      tip.innerHTML = html;
+      tip.style.display = 'block';
+      tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 270) + 'px';
+      tip.style.top = Math.max(8, e.clientY - 24) + 'px';
+    } else {
+      tip.style.display = 'none';
+    }
+  };
+  canvas.onmouseleave = () => {
+    document.getElementById('plotTip').style.display = 'none';
+  };
+}
+
+function niceTicks(minV, maxV, count = 5) {
+  if (minV === maxV) return [minV - 1, minV, minV + 1];
+  const span = maxV - minV;
+  const rawStep = span / Math.max(1, count);
+  const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const norm = rawStep / mag;
+  let step = mag;
+  if (norm > 5) step = 10 * mag;
+  else if (norm > 2) step = 5 * mag;
+  else if (norm > 1) step = 2 * mag;
+  const start = Math.floor(minV / step) * step;
+  const end = Math.ceil(maxV / step) * step;
+  const ticks = [];
+  for (let v = start; v <= end + step * 0.001; v += step) ticks.push(v);
+  return ticks;
+}
+
+function fmtNum(v) {
+  if (Math.abs(v) >= 1000) return v.toFixed(0);
+  if (Math.abs(v) >= 10) return v.toFixed(1);
+  if (Math.abs(v) >= 0.1) return v.toFixed(2);
+  return v.toFixed(3);
+}
+
+// ── Simulator: Cities & Predictions ───────────────────────────────────────
+async function loadCities() {
+  try {
+    const r = await fetch('/cities');
+    if (!r.ok) throw 0;
+    allCities = await r.json();
+    cityMap = {};
+    allCities.forEach(c => { cityMap[c.city] = c; });
+    populateDropdown(allCities);
+    document.getElementById('cityMeta').textContent = `${allCities.length} cities`;
+    // Auto-load Delhi or first major city so dashboard is immediately alive
+    const initial = cityMap['Delhi'] ? 'Delhi' : (cityMap['Mumbai'] ? 'Mumbai' : allCities[0]?.city);
+    if (initial) {
+      document.getElementById('citySelect').value = initial;
+      await loadCity(initial);
+    }
+  } catch (e) {
+    document.getElementById('cityMeta').textContent = 'offline';
+  }
+}
+
+function populateDropdown(cities) {
+  const sel = document.getElementById('citySelect');
+  const byState = {};
+  cities.forEach(c => {
+    const st = c.state || 'India';
+    if (!byState[st]) byState[st] = [];
+    byState[st].push(c);
   });
-  document.getElementById('l-lat').textContent=S.lat.toFixed(1)+'°N';
-  document.getElementById('l-lon').textContent=S.lon.toFixed(1)+'°E';
-  document.getElementById('l-elev').textContent=S.elevation+'m';
-  document.getElementById('l-coast').textContent=S.coastal?'Yes':'No';
-  document.querySelectorAll('.pbtn').forEach(b=>b.classList.remove('on'));
-  document.querySelectorAll('.pbtn').forEach(b=>{if(b.textContent.trim().toLowerCase()===n)b.classList.add('on');});
-  predict();
-}
-async function loadCity() {
-  const city = document.getElementById('city-select').value;
-  if(!city) return;
-
-  const res = await fetch('/city-data?name=' + city);
-  const data = await res.json();
-
-  // map backend → frontend state
-  S.forest   = data.forest;
-  S.co2      = data.co2;
-  S.moisture = data.moisture;
-  S.monsoon  = data.monsoon;
-  S.urban    = data.urban;
-  S.glacier  = data.glacier;
-  S.lat      = data.lat;
-  S.lon      = data.lon;
-  S.elevation= data.elevation;
-  S.coastal  = data.coastal;
-
-  // update sliders
-  ['forest','co2','moisture','monsoon','urban','glacier'].forEach(k=>{
-    document.getElementById('sl-'+k).value = S[k];
-    document.getElementById('n-'+k).textContent = S[k] + '%';
-  });
-
-  // update location display
-  document.getElementById('l-lat').textContent = S.lat.toFixed(2)+'°N';
-  document.getElementById('l-lon').textContent = S.lon.toFixed(2)+'°E';
-  document.getElementById('l-elev').textContent = S.elevation+'m';
-  document.getElementById('l-coast').textContent = S.coastal ? 'Yes':'No';
-
-  predict();
-}
-function resetAll(){loadPreset('delhi');document.querySelectorAll('.pbtn').forEach(b=>b.classList.remove('on'));}
-
-function slide(k,v){
-  S[k]=parseFloat(v);
-  const e=document.getElementById('n-'+k);
-  e.textContent=Math.round(v)+'%';
-  e.classList.toggle('d',Math.round(v)!==DEF[k]);
-  document.querySelectorAll('.pbtn').forEach(b=>b.classList.remove('on'));
-  clearTimeout(deb);deb=setTimeout(predict,90);
-}
-
-// ── Predict ────────────────────────────────────────────────────────────────
-async function predict(){
-  try{
-    const city = document.getElementById('city-select').value;
-    if(!city) return;
-
-    const r = await fetch('/predict?name=' + city, {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        forest_cover:S.forest,
-        co2_emissions:S.co2,
-        soil_moisture:S.moisture,
-        monsoon_intensity:S.monsoon,
-        urbanisation_rate:S.urban,
-        glacier_melt:S.glacier,
-        latitude:S.lat,
-        longitude:S.lon,
-        elevation:S.elevation,
-        coastal:S.coastal
-      })
+  sel.innerHTML = '<option value="">Select a city...</option>';
+  Object.keys(byState).sort().forEach(st => {
+    const grp = document.createElement('optgroup');
+    grp.label = st;
+    byState[st].sort((a, b) => a.city.localeCompare(b.city)).forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.city;
+      opt.textContent = `${c.city}${c.coastal ? ' (Coastal)' : ''}`;
+      grp.appendChild(opt);
     });
+    sel.appendChild(grp);
+  });
+}
 
-    if(!r.ok) throw 0;
-
-    const d = await r.json();
-
-    render(d);
-    renderMap();
-
-    document.getElementById('err').classList.remove('show');
-    setSrv(true);
-
-  }catch(e){
-    document.getElementById('err').classList.add('show');
-    setSrv(false);
+function filterCities(q) {
+  const qt = q.trim().toLowerCase();
+  const filtered = qt.length < 2
+    ? allCities
+    : allCities.filter(c => c.city.toLowerCase().includes(qt) || (c.state || '').toLowerCase().includes(qt));
+  populateDropdown(filtered);
+  if (filtered.length === 1) {
+    document.getElementById('citySelect').value = filtered[0].city;
+    loadCity(filtered[0].city);
   }
 }
-// ── Render ─────────────────────────────────────────────────────────────────
-const TOKS={Low:'tl',Moderate:'tm',High:'th',Severe:'ts'};
-const OUTS=[{k:'flood_risk',id:'flood',m:10},{k:'temp_peak',id:'temp',m:45},{k:'drought_index',id:'drought',m:10},{k:'sea_level_risk',id:'sea',m:12}];
 
-function render(data){
-  OUTS.forEach(({k,id})=>{
-    const r=data[k];
-    const vEl=document.getElementById('v-'+id);
-    const nw=r.value.toFixed(1);
-    if(vEl.textContent!==nw){vEl.textContent=nw;vEl.classList.remove('flp');void vEl.offsetWidth;vEl.classList.add('flp');}
-    document.getElementById('b-'+id).style.width=(r.raw*100).toFixed(1)+'%';
-    document.getElementById('sv-'+id).textContent=r.severity;
-    const c=document.getElementById('c-'+id);
-    Object.values(TOKS).forEach(t=>c.classList.remove(t));
-    c.classList.add(TOKS[r.severity]||'tl');
-    c.classList.add('rdy');
+async function loadCity(name) {
+  const c = cityMap[name];
+  if (!c) return;
+  selectedCity = c;
+  const keys = ['forest_cover', 'co2_emissions', 'soil_moisture', 'monsoon_intensity', 'urbanisation_rate', 'glacier_melt'];
+  const ids = ['forest', 'co2', 'moisture', 'monsoon', 'urban', 'glacier'];
+  keys.forEach((k, i) => {
+    const v = c[k];
+    S[k] = v;
+    document.getElementById('sl-' + ids[i]).value = v;
+    const el = document.getElementById('n-' + ids[i]);
+    el.textContent = Math.round(v) + '%';
+    el.classList.remove('mod');
+  });
+  S.latitude = c.latitude;
+  S.longitude = c.longitude;
+  S.elevation = c.elevation;
+  S.coastal = c.coastal;
+  baseValues = {...S};
+  baselinePred = null;
+  document.getElementById('sliderBadge').textContent = `${c.city} baseline`;
+
+  document.getElementById('l-lat').textContent = c.latitude.toFixed(2) + '°N';
+  document.getElementById('l-lon').textContent = c.longitude.toFixed(2) + '°E';
+  document.getElementById('l-elev').textContent = c.elevation + ' m';
+  document.getElementById('l-coast').textContent = c.coastal ? 'Yes' : 'No';
+
+  await predict(true);
+  highlightCityOnMap(c);
+}
+
+function resetCity() {
+  if (selectedCity) loadCity(selectedCity.city);
+}
+
+function setSimModel(kind, btn) {
+  simModel = kind;
+  document.querySelectorAll('#simModelSeg button').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  baselinePred = null;
+  predict(true);
+}
+
+const SL_MAP = {
+  forest: 'forest_cover', co2: 'co2_emissions', moisture: 'soil_moisture',
+  monsoon: 'monsoon_intensity', urban: 'urbanisation_rate', glacier: 'glacier_melt'
+};
+function slide(k, v) {
+  const fk = SL_MAP[k];
+  S[fk] = parseFloat(v);
+  const el = document.getElementById('n-' + k);
+  el.textContent = Math.round(v) + '%';
+  const changed = Math.round(v) !== Math.round(baseValues[fk] || 0);
+  el.classList.toggle('mod', changed);
+  document.getElementById('sliderBadge').textContent = 'simulated scenario';
+  clearTimeout(debTimer);
+  debTimer = setTimeout(() => predict(false), 60);
+}
+
+async function predict(isBaseline = false) {
+  try {
+    const r = await fetch('/predict', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({...S, model: simModel})
+    });
+    if (!r.ok) throw 0;
+    const data = await r.json();
+    if (isBaseline || !baselinePred) baselinePred = data;
+    lastPred = data;
+    renderKpis(data);
+    drawWaterfall();
+    renderMap();
+    setSrv(true);
+    document.getElementById('errBanner').classList.remove('show');
+  } catch (e) {
+    setSrv(false);
+    document.getElementById('errBanner').classList.add('show');
+  }
+}
+
+function setSrv(on) {
+  document.getElementById('led').className = 'led ' + (on ? 'on' : 'off');
+  document.getElementById('srvtxt').textContent = on ? 'model online' : 'offline';
+}
+
+function focusSimTarget(tgt) {
+  simFocusTarget = tgt;
+  document.querySelectorAll('.kpi').forEach(k => k.classList.remove('focused'));
+  document.getElementById('c-' + tgt).classList.add('focused');
+  drawWaterfall();
+}
+
+function renderKpis(data) {
+  TARGETS.forEach(t => {
+    const r = data[t];
+    const b = baselinePred ? baselinePred[t] : r;
+    const card = document.getElementById('c-' + t);
+    Object.values(SEVS).forEach(cls => card.classList.remove(cls));
+    card.classList.add(SEVS[r.severity] || 'tl');
+
+    document.getElementById('v-' + t).textContent = r.value.toFixed(t === 'temp_peak' ? 1 : 2);
+    document.getElementById('sv-' + t).textContent = r.severity;
+    document.getElementById('pi-' + t).textContent = `95% PI [${r.pi_low.toFixed(1)}, ${r.pi_high.toFixed(1)}]`;
+
+    const d = r.value - b.value;
+    const dlEl = document.getElementById('dl-' + t);
+    if (Math.abs(d) >= 0.01) {
+      dlEl.textContent = (d > 0 ? '+' : '') + d.toFixed(2);
+      dlEl.className = 'kpi-delta ' + (d > 0 ? 'pos' : 'neg');
+    } else {
+      dlEl.textContent = `R²=${r.r2_test.toFixed(2)}`;
+      dlEl.className = 'kpi-delta';
+    }
+  });
+}
+
+// ── View 1: Linear Attribution Waterfall Chart ────────────────────────────
+function drawWaterfall() {
+  if (!lastPred || !lastPred[simFocusTarget]) return;
+  const r = lastPred[simFocusTarget];
+  const cv = document.getElementById('cvWaterfall');
+  const {ctx, w, h} = setupCanvas(cv, 410);
+
+  document.getElementById('wfTitle').textContent = `Linear Attribution · ${r.label} (${simModel.toUpperCase()})`;
+
+  const contribs = [...r.contributions].sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution));
+  // Waterfall items: Start (National Mean), 10 features, Final (Prediction)
+  const items = [{label: 'National Mean ȳ', type: 'total', val: r.y_mean, start: 0, end: r.y_mean}];
+  let acc = r.y_mean;
+  contribs.forEach(c => {
+    const next = acc + c.contribution;
+    items.push({
+      label: `${FEAT_SHORT[c.feature]} (${fmtNum(c.value)})`,
+      type: c.contribution >= 0 ? 'pos' : 'neg',
+      val: c.contribution,
+      start: acc,
+      end: next,
+      detail: c,
+    });
+    acc = next;
+  });
+  items.push({label: 'OLS Linear Sum', type: 'total', val: acc, start: 0, end: acc});
+
+  const padL = 135, padR = 54, padT = 22, padB = 34;
+  const pw = w - padL - padR, ph = h - padT - padB;
+
+  let minX = Math.min(0, r.y_mean, r.pi_low);
+  let maxX = Math.max(r.y_mean, r.value, r.pi_high);
+  items.forEach(it => { minX = Math.min(minX, it.start, it.end); maxX = Math.max(maxX, it.start, it.end); });
+  const span = Math.max(1e-3, maxX - minX);
+  minX = Math.max(0, minX - span * 0.08);
+  maxX = maxX + span * 0.10;
+  const sx = v => padL + ((v - minX) / (maxX - minX)) * pw;
+
+  // Grid & x ticks
+  ctx.font = '10.5px "IBM Plex Mono", monospace';
+  niceTicks(minX, maxX, 5).forEach(t => {
+    const x = sx(t);
+    ctx.strokeStyle = '#ece8df';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+    ctx.fillStyle = '#7a776e';
+    ctx.textAlign = 'center';
+    ctx.fillText(fmtNum(t), x, padT + ph + 15);
   });
 
-  const avg=OUTS.map(o=>data[o.k].raw).reduce((a,b)=>a+b,0)/OUTS.length;
-  const al=document.getElementById('alert');
-  Object.values(TOKS).forEach(t=>al.classList.remove(t));
-  if(avg>.65){
-    al.classList.add('ts');
-    document.getElementById('al-ico').textContent='⚠';
-    document.getElementById('al-h').textContent='Critical risk level';
-    document.getElementById('al-p').textContent='Multiple indicators in the severe range. Immediate policy intervention recommended.';
-  }else if(avg>.45){
-    al.classList.add('th');
-    document.getElementById('al-ico').textContent='↑';
-    document.getElementById('al-h').textContent='Elevated risk';
-    document.getElementById('al-p').textContent='Several indicators are elevated. Active monitoring and planning measures are advised.';
-  }else if(avg>.25){
-    al.classList.add('tm');
-    document.getElementById('al-ico').textContent='–';
-    document.getElementById('al-h').textContent='Moderate risk';
-    document.getElementById('al-p').textContent='Parameters in a watchable range. Coastal and low-lying regions warrant closer attention.';
-  }else{
-    al.classList.add('tl');
-    document.getElementById('al-ico').textContent='✓';
-    document.getElementById('al-h').textContent='Low risk';
-    document.getElementById('al-p').textContent='Environmental parameters are within manageable bounds. Current conditions indicate reduced climate stress.';
-  }
+  // National mean vertical reference
+  const meanX = sx(r.y_mean);
+  ctx.save();
+  ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = '#7a776e';
+  ctx.beginPath(); ctx.moveTo(meanX, padT); ctx.lineTo(meanX, padT + ph); ctx.stroke();
+  ctx.restore();
+
+  const rowH = ph / items.length;
+  const barH = Math.max(11, rowH * 0.62);
+  const hitRows = [];
+
+  items.forEach((it, i) => {
+    const cy = padT + i * rowH + rowH / 2;
+    const x1 = sx(Math.min(it.start, it.end));
+    const x2 = sx(Math.max(it.start, it.end));
+    const bw = Math.max(2, x2 - x1);
+
+    ctx.fillStyle = it.type === 'total' ? '#181816' : (it.type === 'pos' ? '#b91c1c' : '#166534');
+    ctx.fillRect(x1, cy - barH / 2, bw, barH);
+
+    // Connector line to next bar
+    if (i < items.length - 1 && it.type !== 'total') {
+      const connX = sx(it.end);
+      ctx.strokeStyle = '#bfb8a8';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(connX, cy + barH / 2);
+      ctx.lineTo(connX, cy + rowH - barH / 2);
+      ctx.stroke();
+    }
+
+    // Label
+    ctx.fillStyle = it.type === 'total' ? '#181816' : '#4a4842';
+    ctx.font = (it.type === 'total' ? '500 ' : '') + '11px "IBM Plex Sans", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(it.label, padL - 8, cy + 3.5);
+
+    // Value label
+    ctx.font = '10.5px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'left';
+    const valStr = it.type === 'total' ? `${it.val.toFixed(2)} ${r.unit}` : `${it.val >= 0 ? '+' : ''}${it.val.toFixed(2)}`;
+    ctx.fillStyle = it.type === 'total' ? '#181816' : (it.type === 'pos' ? '#b91c1c' : '#166534');
+    ctx.fillText(valStr, x2 + 5, cy + 3.5);
+
+    hitRows.push({y0: cy - rowH / 2, y1: cy + rowH / 2, it});
+  });
+
+  // Draw 95% PI whisker on final row
+  const lastCy = padT + (items.length - 1) * rowH + rowH / 2;
+  ctx.strokeStyle = '#1e40af';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(sx(r.pi_low), lastCy);
+  ctx.lineTo(sx(r.pi_high), lastCy);
+  ctx.stroke();
+
+  attachHover(cv, (mx, my) => {
+    const hit = hitRows.find(hr => my >= hr.y0 && my <= hr.y1);
+    if (!hit) return null;
+    const it = hit.it;
+    if (!it.detail) return `<strong>${it.label}</strong><br>${it.val.toFixed(2)} ${r.unit}`;
+    const d = it.detail;
+    return `<strong>${d.label}</strong><br>Value: ${d.value} (mean ${d.mean})<br>Slope β: ${d.beta}<br>Shift: ${d.contribution >= 0 ? '+' : ''}${d.contribution.toFixed(3)} ${r.unit}`;
+  });
 }
 
-// ── Map ────────────────────────────────────────────────────────────────────
-// Geographically proportionate state polygons in viewBox 0 0 520 600
-const STATES=[
-  {name:'Jammu & Kashmir',coastal:false,
-   d:'M148,18 L218,14 L252,26 L258,52 L238,68 L208,72 L178,62 L155,44 Z',
-   base:{flood:.20,temp:.30,drought:.20,sea:.00}},
-  {name:'Himachal Pradesh',coastal:false,
-   d:'M208,68 L252,52 L268,65 L262,88 L232,92 Z',
-   base:{flood:.25,temp:.30,drought:.20,sea:.00}},
-  {name:'Punjab',coastal:false,
-   d:'M162,72 L208,68 L232,92 L222,114 L188,118 L162,102 Z',
-   base:{flood:.40,temp:.55,drought:.35,sea:.00}},
-  {name:'Uttarakhand',coastal:false,
-   d:'M255,78 L295,70 L308,90 L294,112 L262,110 Z',
-   base:{flood:.55,temp:.40,drought:.25,sea:.00}},
-  {name:'Haryana',coastal:false,
-   d:'M188,118 L222,114 L232,136 L212,152 L184,144 Z',
-   base:{flood:.35,temp:.65,drought:.50,sea:.00}},
-  {name:'Delhi',coastal:false,
-   d:'M222,112 L242,110 L248,126 L232,134 Z',
-   base:{flood:.30,temp:.78,drought:.45,sea:.00}},
-  {name:'Uttar Pradesh',coastal:false,
-   d:'M232,134 L308,118 L348,128 L354,162 L322,178 L272,184 L244,170 L232,152 Z',
-   base:{flood:.65,temp:.70,drought:.45,sea:.00}},
-  {name:'Bihar',coastal:false,
-   d:'M322,162 L375,155 L390,172 L380,196 L345,200 L322,180 Z',
-   base:{flood:.75,temp:.65,drought:.35,sea:.00}},
-  {name:'West Bengal',coastal:true,
-   d:'M372,168 L410,162 L424,180 L418,212 L396,226 L375,218 L372,196 Z',
-   base:{flood:.80,temp:.60,drought:.30,sea:.55}},
-  {name:'Assam',coastal:false,
-   d:'M408,158 L460,148 L478,164 L470,188 L436,196 L412,184 Z',
-   base:{flood:.90,temp:.50,drought:.20,sea:.00}},
-  {name:'Arunachal Pradesh',coastal:false,
-   d:'M435,130 L488,122 L500,142 L478,162 L460,148 Z',
-   base:{flood:.70,temp:.35,drought:.15,sea:.00}},
-  {name:'Meghalaya',coastal:false,
-   d:'M408,188 L436,196 L438,212 L415,216 L400,206 Z',
-   base:{flood:.80,temp:.45,drought:.20,sea:.00}},
-  {name:'Nagaland',coastal:false,
-   d:'M458,166 L480,163 L482,182 L464,187 L450,178 Z',
-   base:{flood:.60,temp:.40,drought:.20,sea:.00}},
-  {name:'Manipur',coastal:false,
-   d:'M464,184 L486,182 L486,202 L468,206 L456,196 Z',
-   base:{flood:.60,temp:.45,drought:.25,sea:.00}},
-  {name:'Mizoram',coastal:false,
-   d:'M445,210 L468,208 L468,228 L450,230 L440,222 Z',
-   base:{flood:.55,temp:.45,drought:.30,sea:.00}},
-  {name:'Tripura',coastal:false,
-   d:'M422,212 L445,210 L445,228 L428,230 L418,222 Z',
-   base:{flood:.65,temp:.50,drought:.25,sea:.00}},
-  {name:'Sikkim',coastal:false,
-   d:'M390,152 L408,150 L410,164 L394,165 Z',
-   base:{flood:.50,temp:.30,drought:.15,sea:.00}},
-  {name:'Rajasthan',coastal:false,
-   d:'M108,118 L188,118 L212,152 L202,198 L180,222 L110,224 L86,192 L92,152 Z',
-   base:{flood:.15,temp:.85,drought:.90,sea:.00}},
-  {name:'Gujarat',coastal:true,
-   d:'M72,206 L110,224 L108,262 L92,292 L62,300 L44,275 L50,246 Z',
-   base:{flood:.40,temp:.80,drought:.65,sea:.50}},
-  {name:'Madhya Pradesh',coastal:false,
-   d:'M202,198 L272,184 L322,192 L328,228 L296,250 L240,256 L198,248 Z',
-   base:{flood:.45,temp:.72,drought:.55,sea:.00}},
-  {name:'Jharkhand',coastal:false,
-   d:'M322,178 L380,172 L392,192 L378,225 L342,230 L322,214 Z',
-   base:{flood:.55,temp:.62,drought:.40,sea:.00}},
-  {name:'Odisha',coastal:true,
-   d:'M342,228 L392,220 L408,242 L396,278 L365,292 L342,275 Z',
-   base:{flood:.75,temp:.65,drought:.40,sea:.60}},
-  {name:'Chhattisgarh',coastal:false,
-   d:'M296,250 L345,238 L365,265 L342,296 L305,295 L278,272 Z',
-   base:{flood:.50,temp:.65,drought:.45,sea:.00}},
-  {name:'Maharashtra',coastal:true,
-   d:'M108,262 L198,248 L240,262 L250,305 L235,348 L195,362 L152,345 L110,312 L92,292 Z',
-   base:{flood:.50,temp:.72,drought:.55,sea:.45}},
-  {name:'Telangana',coastal:false,
-   d:'M250,285 L305,278 L318,305 L298,336 L268,342 L248,322 Z',
-   base:{flood:.45,temp:.78,drought:.60,sea:.00}},
-  {name:'Andhra Pradesh',coastal:true,
-   d:'M265,338 L318,322 L374,292 L388,318 L368,360 L330,388 L290,380 L258,360 Z',
-   base:{flood:.55,temp:.75,drought:.55,sea:.65}},
-  {name:'Karnataka',coastal:true,
-   d:'M152,345 L195,362 L235,350 L258,362 L258,402 L228,422 L185,428 L158,399 L138,368 Z',
-   base:{flood:.45,temp:.70,drought:.60,sea:.40}},
-  {name:'Goa',coastal:true,
-   d:'M148,360 L168,355 L172,376 L150,380 Z',
-   base:{flood:.55,temp:.65,drought:.30,sea:.75}},
-  {name:'Kerala',coastal:true,
-   d:'M185,428 L222,420 L235,450 L220,488 L198,494 L175,472 L172,445 Z',
-   base:{flood:.70,temp:.60,drought:.25,sea:.85}},
-  {name:'Tamil Nadu',coastal:true,
-   d:'M222,418 L290,380 L330,394 L322,440 L292,474 L258,486 L232,468 L220,448 Z',
-   base:{flood:.60,temp:.72,drought:.55,sea:.75}},
+// ── View 1: India Map ─────────────────────────────────────────────────────
+const STATES = [
+  {name:'Jammu & Kashmir',coastal:false,d:'M148,18 L218,14 L252,26 L258,52 L238,68 L208,72 L178,62 L155,44 Z',base:{flood:.20,temp:.30,drought:.20,sea:.00}},
+  {name:'Himachal Pradesh',coastal:false,d:'M208,68 L252,52 L268,65 L262,88 L232,92 Z',base:{flood:.25,temp:.30,drought:.20,sea:.00}},
+  {name:'Punjab',coastal:false,d:'M162,72 L208,68 L232,92 L222,114 L188,118 L162,102 Z',base:{flood:.40,temp:.55,drought:.35,sea:.00}},
+  {name:'Uttarakhand',coastal:false,d:'M255,78 L295,70 L308,90 L294,112 L262,110 Z',base:{flood:.55,temp:.40,drought:.25,sea:.00}},
+  {name:'Haryana',coastal:false,d:'M188,118 L222,114 L232,136 L212,152 L184,144 Z',base:{flood:.35,temp:.65,drought:.50,sea:.00}},
+  {name:'Delhi',coastal:false,d:'M222,112 L242,110 L248,126 L232,134 Z',base:{flood:.30,temp:.78,drought:.45,sea:.00}},
+  {name:'Uttar Pradesh',coastal:false,d:'M232,134 L308,118 L348,128 L354,162 L322,178 L272,184 L244,170 L232,152 Z',base:{flood:.65,temp:.70,drought:.45,sea:.00}},
+  {name:'Bihar',coastal:false,d:'M322,162 L375,155 L390,172 L380,196 L345,200 L322,180 Z',base:{flood:.75,temp:.65,drought:.35,sea:.00}},
+  {name:'West Bengal',coastal:true,d:'M372,168 L410,162 L424,180 L418,212 L396,226 L375,218 L372,196 Z',base:{flood:.80,temp:.60,drought:.30,sea:.55}},
+  {name:'Assam',coastal:false,d:'M408,158 L460,148 L478,164 L470,188 L436,196 L412,184 Z',base:{flood:.90,temp:.50,drought:.20,sea:.00}},
+  {name:'Arunachal Pradesh',coastal:false,d:'M435,130 L488,122 L500,142 L478,162 L460,148 Z',base:{flood:.70,temp:.35,drought:.15,sea:.00}},
+  {name:'Meghalaya',coastal:false,d:'M408,188 L436,196 L438,212 L415,216 L400,206 Z',base:{flood:.80,temp:.45,drought:.20,sea:.00}},
+  {name:'Nagaland',coastal:false,d:'M458,166 L480,163 L482,182 L464,187 L450,178 Z',base:{flood:.60,temp:.40,drought:.20,sea:.00}},
+  {name:'Manipur',coastal:false,d:'M464,184 L486,182 L486,202 L468,206 L456,196 Z',base:{flood:.60,temp:.45,drought:.25,sea:.00}},
+  {name:'Mizoram',coastal:false,d:'M445,210 L468,208 L468,228 L450,230 L440,222 Z',base:{flood:.55,temp:.45,drought:.30,sea:.00}},
+  {name:'Tripura',coastal:false,d:'M422,212 L445,210 L445,228 L428,230 L418,222 Z',base:{flood:.65,temp:.50,drought:.25,sea:.00}},
+  {name:'Sikkim',coastal:false,d:'M390,152 L408,150 L410,164 L394,165 Z',base:{flood:.50,temp:.30,drought:.15,sea:.00}},
+  {name:'Rajasthan',coastal:false,d:'M108,118 L188,118 L212,152 L202,198 L180,222 L110,224 L86,192 L92,152 Z',base:{flood:.15,temp:.85,drought:.90,sea:.00}},
+  {name:'Gujarat',coastal:true,d:'M72,206 L110,224 L108,262 L92,292 L62,300 L44,275 L50,246 Z',base:{flood:.40,temp:.80,drought:.65,sea:.50}},
+  {name:'Madhya Pradesh',coastal:false,d:'M202,198 L272,184 L322,192 L328,228 L296,250 L240,256 L198,248 Z',base:{flood:.45,temp:.72,drought:.55,sea:.00}},
+  {name:'Jharkhand',coastal:false,d:'M322,178 L380,172 L392,192 L378,225 L342,230 L322,214 Z',base:{flood:.55,temp:.62,drought:.40,sea:.00}},
+  {name:'Odisha',coastal:true,d:'M342,228 L392,220 L408,242 L396,278 L365,292 L342,275 Z',base:{flood:.75,temp:.65,drought:.40,sea:.60}},
+  {name:'Chhattisgarh',coastal:false,d:'M296,250 L345,238 L365,265 L342,296 L305,295 L278,272 Z',base:{flood:.50,temp:.65,drought:.45,sea:.00}},
+  {name:'Maharashtra',coastal:true,d:'M108,262 L198,248 L240,262 L250,305 L235,348 L195,362 L152,345 L110,312 L92,292 Z',base:{flood:.50,temp:.72,drought:.55,sea:.45}},
+  {name:'Telangana',coastal:false,d:'M250,285 L305,278 L318,305 L298,336 L268,342 L248,322 Z',base:{flood:.45,temp:.78,drought:.60,sea:.00}},
+  {name:'Andhra Pradesh',coastal:true,d:'M265,338 L318,322 L374,292 L388,318 L368,360 L330,388 L290,380 L258,360 Z',base:{flood:.55,temp:.75,drought:.55,sea:.65}},
+  {name:'Karnataka',coastal:true,d:'M152,345 L195,362 L235,350 L258,362 L258,402 L228,422 L185,428 L158,399 L138,368 Z',base:{flood:.45,temp:.70,drought:.60,sea:.40}},
+  {name:'Goa',coastal:true,d:'M148,360 L168,355 L172,376 L150,380 Z',base:{flood:.55,temp:.65,drought:.30,sea:.75}},
+  {name:'Kerala',coastal:true,d:'M185,428 L222,420 L235,450 L220,488 L198,494 L175,472 L172,445 Z',base:{flood:.70,temp:.60,drought:.25,sea:.85}},
+  {name:'Tamil Nadu',coastal:true,d:'M222,418 L290,380 L330,394 L322,440 L292,474 L258,486 L232,468 L220,448 Z',base:{flood:.60,temp:.72,drought:.55,sea:.75}},
 ];
-
-// 4 colour ramps: low / moderate / high / severe
-const RAMPS=[
-  ['#c6dbef','#6baed6','#2171b5','#084594'],  // flood blues
-  ['#fee5d9','#fcae91','#fb6a4a','#a50f15'],  // temp reds
-  ['#edf8e9','#bae4b3','#74c476','#238b45'],  // drought greens
-  ['#d0e8f5','#72b2d7','#2678b2','#084081'],  // sea blue-teal
+const RAMPS = [
+  ['#dbeafe','#93c5fd','#3b82f6','#1e3a8a'],
+  ['#fef3c7','#fcd34d','#ea580c','#991b1b'],
+  ['#fef9c3','#fde047','#d97706','#92400e'],
+  ['#e0f2fe','#7dd3fc','#0284c7','#0c4a6e'],
 ];
-const TLBLS=['Flood Risk','Peak Temp','Drought Index','Sea Level'];
-const TUNITS=['/ 10','°C','/ 10','cm/yr'];
-const TMULTS=[10,45,10,12];
-const SEVW=['Low','Moderate','High','Severe'];
+const TLBLS = ['Flood Risk', 'Peak Temp', 'Drought Index', 'Sea Level'];
+const TUNITS = ['/ 10', '°C', '/ 10', 'cm/yr'];
+const TMULTS = [10, 45, 10, 12];
+const SEVW = ['Low', 'Moderate', 'High', 'Severe'];
+let cityDotsRendered = false;
 
-function stScore(st){
-  const f=S.forest/100,c=S.co2/100,m=S.moisture/100,mn=S.monsoon/100,u=S.urban/100,g=S.glacier/100;
-  const b=st.base; let s;
-  if(tab===0)s=b.flood*(1-f*.35)*(1+mn*.5)*(1+u*.25)*(1-m*.2)*(1+g*.15);
-  else if(tab===1)s=b.temp*(1+c*.5)*(1-f*.2)*(1+u*.3)*(1-m*.1);
-  else if(tab===2)s=b.drought*(1+c*.3)*(1-m*.5)*(1-f*.25)*(1-mn*.3);
-  else s=b.sea*(1+g*.6)*(1+c*.3)*(1+u*.1);
-  return Math.min(1,Math.max(0,s));
+function latLonToSVG(lat, lon) {
+  return {
+    x: Math.round(((lon - 68) / (97 - 68) * 430 + 40) * 10) / 10,
+    y: Math.round(((37 - lat) / (37 - 8) * 520 + 30) * 10) / 10
+  };
 }
-function scCol(s){const r=RAMPS[tab];if(s<.25)return r[0];if(s<.5)return r[1];if(s<.75)return r[2];return r[3];}
+function stScore(st) {
+  const f = S.forest_cover / 100, c = S.co2_emissions / 100, m = S.soil_moisture / 100,
+        mn = S.monsoon_intensity / 100, u = S.urbanisation_rate / 100, g = S.glacier_melt / 100;
+  const b = st.base;
+  let s = 0;
+  if (mapTab === 0) s = b.flood * (1 - f * .35) * (1 + mn * .5) * (1 + u * .25) * (1 - m * .2) * (1 + g * .15);
+  else if (mapTab === 1) s = b.temp * (1 + c * .5) * (1 - f * .2) * (1 + u * .3) * (1 - m * .1);
+  else if (mapTab === 2) s = b.drought * (1 + c * .3) * (1 - m * .5) * (1 - f * .25) * (1 - mn * .3);
+  else s = b.sea * (1 + g * .6) * (1 + c * .3) * (1 + u * .1);
+  return Math.min(1, Math.max(0, s));
+}
+function scCol(s) {
+  const r = RAMPS[mapTab];
+  return s < .25 ? r[0] : (s < .5 ? r[1] : (s < .75 ? r[2] : r[3]));
+}
 
-function renderMap(){
-  const svg=document.getElementById('msvg');
-  STATES.forEach(st=>{
-    let path=svg.querySelector(`[data-st="${CSS.escape(st.name)}"]`);
-    if(!path){
-      path=document.createElementNS('http://www.w3.org/2000/svg','path');
-      path.setAttribute('data-st',st.name);
-      path.setAttribute('class','sp');
-      path.setAttribute('d',st.d);
+function renderMap() {
+  const svg = document.getElementById('msvg');
+  const wrap = svg.parentElement;
+  STATES.forEach(st => {
+    let path = svg.querySelector(`[data-st="${CSS.escape(st.name)}"]`);
+    if (!path) {
+      path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('data-st', st.name);
+      path.setAttribute('class', 'sp');
+      path.setAttribute('d', st.d);
       svg.appendChild(path);
 
-      // State label for large states
-      const bbox=path.getBBox();
-      if(bbox.width>30){
-        const tx=document.createElementNS('http://www.w3.org/2000/svg','text');
-        tx.setAttribute('x',bbox.x+bbox.width/2);
-        tx.setAttribute('y',bbox.y+bbox.height/2+3);
-        tx.setAttribute('text-anchor','middle');
-        tx.setAttribute('font-size','7');
-        tx.setAttribute('fill','rgba(255,255,255,0.82)');
-        tx.setAttribute('font-family','IBM Plex Sans, sans-serif');
-        tx.setAttribute('pointer-events','none');
-        tx.textContent=st.name.split(' ')[0];
-        svg.appendChild(tx);
-      }
-
-      const wrap=svg.parentElement;
-      path.addEventListener('mouseenter',e=>{
-        const s=stScore(st);
-        const val=(s*TMULTS[tab]).toFixed(1);
-        const sev=SEVW[Math.min(3,Math.floor(s/.25))];
-        document.getElementById('tip-n').textContent=st.name;
-        document.getElementById('tip-l').textContent=TLBLS[tab];
-        document.getElementById('tip-v').textContent=val+' '+TUNITS[tab];
-        document.getElementById('tip-s').textContent=sev;
-        const tip=document.getElementById('tip');
-        const wr=wrap.getBoundingClientRect();
-        const pe=path.getBoundingClientRect();
-        const tx=pe.left-wr.left+pe.width/2+10;
-        const ty=pe.top-wr.top+pe.height/2-20;
-        tip.style.left=Math.min(tx,wrap.offsetWidth-180)+'px';
-        tip.style.top=Math.max(ty,4)+'px';
-        tip.style.display='block';
-        path.setAttribute('stroke','rgba(26,26,24,0.7)');
-        path.setAttribute('stroke-width','1.4');
+      path.addEventListener('mouseenter', e => {
+        const s = stScore(st);
+        document.getElementById('tip-n').textContent = st.name;
+        document.getElementById('tip-st').textContent = st.coastal ? 'Coastal region' : 'Inland region';
+        document.getElementById('tip-l').textContent = TLBLS[mapTab];
+        document.getElementById('tip-v').textContent = (s * TMULTS[mapTab]).toFixed(1) + ' ' + TUNITS[mapTab];
+        document.getElementById('tip-s').textContent = SEVW[Math.min(3, Math.floor(s / .25))];
+        const tip = document.getElementById('tip');
+        const wr = wrap.getBoundingClientRect();
+        tip.style.left = Math.min(e.clientX - wr.left + 12, wrap.offsetWidth - 175) + 'px';
+        tip.style.top = Math.max(4, e.clientY - wr.top - 18) + 'px';
+        tip.style.display = 'block';
       });
-      path.addEventListener('mouseleave',()=>{
-        document.getElementById('tip').style.display='none';
-        path.setAttribute('stroke','rgba(255,255,255,.75)');
-        path.setAttribute('stroke-width','.7');
+      path.addEventListener('mouseleave', () => {
+        document.getElementById('tip').style.display = 'none';
       });
     }
-    path.setAttribute('fill',scCol(stScore(st)));
+    path.setAttribute('fill', scCol(stScore(st)));
   });
 
-  // Water labels
-  if(!svg.querySelector('.water-label')){
-    const wlbls=[{x:450,y:350,t:'Bay of Bengal'},{x:36,y:310,t:'Arabian\nSea'},{x:250,y:575,t:'Indian Ocean'}];
-    wlbls.forEach(({x,y,t})=>{
-      t.split('\n').forEach((line,i)=>{
-        const tx=document.createElementNS('http://www.w3.org/2000/svg','text');
-        tx.setAttribute('x',x); tx.setAttribute('y',y+i*12);
-        tx.setAttribute('font-size','8.5');
-        tx.setAttribute('fill','rgba(30,64,175,0.5)');
-        tx.setAttribute('font-family','IBM Plex Mono, monospace');
-        tx.setAttribute('text-anchor','middle');
-        tx.setAttribute('class','water-label');
-        tx.textContent=line;
-        svg.appendChild(tx);
+  if (!cityDotsRendered && allCities.length > 0) {
+    cityDotsRendered = true;
+    allCities.filter(c => c.population > 180000).forEach(c => {
+      const {x, y} = latLonToSVG(c.latitude, c.longitude);
+      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('cx', x);
+      dot.setAttribute('cy', y);
+      dot.setAttribute('r', c.population > 1000000 ? 3.2 : 1.9);
+      dot.setAttribute('fill', 'rgba(24,24,22,0.48)');
+      dot.setAttribute('stroke', 'rgba(255,255,255,0.75)');
+      dot.setAttribute('stroke-width', '0.6');
+      dot.setAttribute('class', 'city-dot');
+      dot.addEventListener('click', () => {
+        document.getElementById('citySelect').value = c.city;
+        loadCity(c.city);
       });
+      dot.addEventListener('mouseenter', e => {
+        document.getElementById('tip-n').textContent = c.city;
+        document.getElementById('tip-st').textContent = c.state || '';
+        document.getElementById('tip-l').textContent = 'Population';
+        document.getElementById('tip-v').textContent = c.population.toLocaleString();
+        document.getElementById('tip-s').textContent = c.coastal ? 'Coastal' : 'Inland';
+        const tip = document.getElementById('tip');
+        const wr = wrap.getBoundingClientRect();
+        tip.style.left = Math.min(e.clientX - wr.left + 12, wrap.offsetWidth - 175) + 'px';
+        tip.style.top = Math.max(4, e.clientY - wr.top - 18) + 'px';
+        tip.style.display = 'block';
+      });
+      dot.addEventListener('mouseleave', () => {
+        document.getElementById('tip').style.display = 'none';
+      });
+      svg.appendChild(dot);
     });
   }
-  updateLeg();
+
+  document.getElementById('mapTitle').textContent = `India Risk Map · ${TLBLS[mapTab]}`;
+  document.getElementById('mleg').innerHTML = SEVW.map((l, i) =>
+    `<div class="li"><span class="ls" style="background:${RAMPS[mapTab][i]}"></span>${l}</div>`).join('');
 }
 
-function setTab(i,btn){
-  tab=i;
-  document.querySelectorAll('.mtab').forEach(b=>b.classList.remove('on'));
+function highlightCityOnMap(c) {
+  const svg = document.getElementById('msvg');
+  svg.querySelectorAll('.city-selected').forEach(el => el.remove());
+  const {x, y} = latLonToSVG(c.latitude, c.longitude);
+  const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  ring.setAttribute('cx', x); ring.setAttribute('cy', y); ring.setAttribute('r', 7.5);
+  ring.setAttribute('fill', 'none'); ring.setAttribute('stroke', '#181816');
+  ring.setAttribute('stroke-width', '1.6'); ring.setAttribute('class', 'city-selected');
+  svg.appendChild(ring);
+  const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.setAttribute('r', 3.2);
+  dot.setAttribute('fill', '#b91c1c'); dot.setAttribute('class', 'city-selected');
+  svg.appendChild(dot);
+}
+
+function setMapTab(i, btn) {
+  mapTab = i;
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('on'));
   btn.classList.add('on');
+  focusSimTarget(TARGETS[i]);
   renderMap();
 }
-function updateLeg(){
-  document.getElementById('mleg').innerHTML=
-    SEVW.map((l,i)=>`<div class="li"><div class="ls" style="background:${RAMPS[tab][i]}"></div>${l}</div>`).join('');
+
+// ── View 2: Gradient Descent Lab ──────────────────────────────────────────
+async function loadGdSimulation() {
+  stopGdPlay();
+  const target = document.getElementById('gdTarget').value;
+  const feature = document.getElementById('gdFeature').value;
+  const lr = document.getElementById('gdLr').value;
+  const r = await fetch(`/gd-simulate?target=${target}&feature=${feature}&lr=${lr}&iters=80`);
+  gdData = await r.json();
+  gdIter = 0;
+  const maxIt = Math.max(0, gdData.sim_1d.steps.length - 1);
+  const scrub = document.getElementById('gdScrub');
+  scrub.max = maxIt;
+  scrub.value = 0;
+  document.getElementById('gdDivWarn').classList.toggle('show', gdData.sim_1d.diverged || gdData.sim_multi.diverged);
+  drawGdPlots();
 }
 
-// ── Init ───────────────────────────────────────────────────────────────────
-(async()=>{
-  renderMap();
-  try{
-    const r=await fetch('/predict',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({forest_cover:20,co2_emissions:85,soil_moisture:30,monsoon_intensity:50,
-        urbanisation_rate:90,glacier_melt:10,latitude:28.61,longitude:77.20,elevation:216,coastal:0})});
-    if(!r.ok)throw 0;
-    render(await r.json());
-    setSrv(true);
-  }catch(e){document.getElementById('err').classList.add('show');setSrv(false);}
-  document.querySelectorAll('.pbtn').forEach(b=>{
-    if(b.textContent.trim().toLowerCase()==='delhi')b.classList.add('on');
-  });
-})();
-async function loadCities() {
-  const res = await fetch('/cities');
-  const cities = await res.json();
-
-  const sel = document.getElementById('city-select');
-
-  cities.forEach(c => {
-    const opt = document.createElement('option');
-    opt.value = c;
-    opt.textContent = c;
-    sel.appendChild(opt);
-  });
+function toggleGdPlay() {
+  if (gdTimer) { stopGdPlay(); return; }
+  if (!gdData) return;
+  const maxIt = gdData.sim_1d.steps.length - 1;
+  if (gdIter >= maxIt) gdIter = 0;
+  document.getElementById('gdPlayBtn').textContent = 'Pause';
+  gdTimer = setInterval(() => {
+    if (gdIter >= maxIt) { stopGdPlay(); return; }
+    gdIter++;
+    document.getElementById('gdScrub').value = gdIter;
+    drawGdPlots();
+  }, 65);
 }
 
-async function loadCity() {
-  const city = document.getElementById('city-select').value;
-  const res = await fetch('/city-data?name=' + city);
-  const data = await res.json();
+function stopGdPlay() {
+  if (gdTimer) { clearInterval(gdTimer); gdTimer = null; }
+  document.getElementById('gdPlayBtn').textContent = 'Play';
+}
 
-  Object.assign(S, data);
+function stepGd(d) {
+  stopGdPlay();
+  if (!gdData) return;
+  const maxIt = gdData.sim_1d.steps.length - 1;
+  gdIter = Math.max(0, Math.min(maxIt, gdIter + d));
+  document.getElementById('gdScrub').value = gdIter;
+  drawGdPlots();
+}
 
-  for (let k of ["forest","co2","moisture","monsoon","urban","glacier"]) {
-    document.getElementById("sl-" + k).value = S[k];
-    document.getElementById("n-" + k).textContent = S[k] + "%";
+function resetGd() {
+  stopGdPlay();
+  gdIter = 0;
+  document.getElementById('gdScrub').value = 0;
+  drawGdPlots();
+}
+
+function scrubGd(v) {
+  stopGdPlay();
+  gdIter = parseInt(v, 10) || 0;
+  drawGdPlots();
+}
+
+function drawGdPlots() {
+  if (!gdData) return;
+  const s1 = gdData.sim_1d;
+  const sm = gdData.sim_multi;
+  const step = s1.steps[Math.min(gdIter, s1.steps.length - 1)];
+  const mIdx = Math.min(gdIter, sm.iterations.length - 1);
+  const maxIt = s1.steps.length - 1;
+
+  document.getElementById('gdIterTxt').textContent = `${step.iter} / ${maxIt}`;
+  document.getElementById('gdEqText').textContent =
+    `ŷ = ${step.intercept.toFixed(2)} + ${step.slope >= 0 ? '' : ''}${step.slope.toFixed(4)}·x  |  OLS: ŷ = ${s1.ols.intercept.toFixed(2)} + ${s1.ols.slope.toFixed(4)}·x`;
+
+  document.getElementById('gdMse').textContent = step.mse.toFixed(4);
+  document.getElementById('gdMseOls').textContent = `OLS min: ${s1.ols.mse.toFixed(4)}`;
+  document.getElementById('gdSse').textContent = step.sse.toFixed(1);
+  document.getElementById('gdSst').textContent = `SST: ${s1.ols.sst.toFixed(1)}`;
+  document.getElementById('gdSsr').textContent = step.ssr.toFixed(1);
+  document.getElementById('gdR2').textContent = step.r2.toFixed(4);
+  document.getElementById('gdR2Ols').textContent = `OLS R²: ${s1.ols.r2.toFixed(4)}`;
+  document.getElementById('gdMultiR2').textContent = sm.r2_train[mIdx].toFixed(4);
+  document.getElementById('gdMultiOls').textContent = `OLS R²: ${sm.ols_r2_train.toFixed(4)}`;
+  document.getElementById('gdSlope').textContent = step.slope.toFixed(4);
+  document.getElementById('gdInt').textContent = `β₀: ${step.intercept.toFixed(2)}`;
+
+  drawGdFitCanvas(step);
+  drawGdLossCanvas();
+  drawGdWeightsCanvas();
+}
+
+function drawGdFitCanvas(step) {
+  const cv = document.getElementById('cvGdFit');
+  const {ctx, w, h} = setupCanvas(cv, 390);
+  const pts = gdData.points;
+  const ols = gdData.sim_1d.ols;
+  const showRes = document.getElementById('gdShowRes').checked;
+  const showSq = document.getElementById('gdShowSq').checked;
+
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  pts.forEach(p => {
+    if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+  });
+  const dx = (maxX - minX) * 0.06 || 1, dy = (maxY - minY) * 0.10 || 1;
+  minX -= dx; maxX += dx; minY -= dy; maxY += dy;
+
+  const padL = 52, padR = 18, padT = 18, padB = 38;
+  const pw = w - padL - padR, ph = h - padT - padB;
+  const sx = x => padL + ((x - minX) / (maxX - minX)) * pw;
+  const sy = y => padT + ph - ((y - minY) / (maxY - minY)) * ph;
+
+  // Grid & axes
+  ctx.font = '10.5px "IBM Plex Mono", monospace';
+  niceTicks(minY, maxY, 5).forEach(t => {
+    const y = sy(t);
+    ctx.strokeStyle = '#ece8df'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+    ctx.fillStyle = '#7a776e'; ctx.textAlign = 'right';
+    ctx.fillText(fmtNum(t), padL - 6, y + 3.5);
+  });
+  niceTicks(minX, maxX, 5).forEach(t => {
+    const x = sx(t);
+    ctx.strokeStyle = '#ece8df'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+    ctx.fillStyle = '#7a776e'; ctx.textAlign = 'center';
+    ctx.fillText(fmtNum(t), x, padT + ph + 15);
+  });
+
+  // Axis labels
+  ctx.fillStyle = '#4a4842'; ctx.font = '11px "IBM Plex Sans", sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(gdData.feature_label, padL + pw / 2, h - 5);
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(padL, padT, pw, ph); ctx.clip();
+
+  // Residual stems / squared error boxes (on deterministic subsample of 90 points so it stays crisp)
+  if (showRes || showSq) {
+    const stride = Math.max(1, Math.floor(pts.length / 90));
+    for (let i = 0; i < pts.length; i += stride) {
+      const p = pts[i];
+      const yhat = step.intercept + step.slope * p.x;
+      const px = sx(p.x), py = sy(p.y), pyh = sy(yhat);
+      if (showSq) {
+        const side = Math.min(60, Math.abs(py - pyh));
+        ctx.fillStyle = 'rgba(185, 28, 28, 0.11)';
+        ctx.strokeStyle = 'rgba(185, 28, 28, 0.32)';
+        ctx.lineWidth = 0.8;
+        const topY = Math.min(py, pyh);
+        ctx.fillRect(px, topY, side, Math.abs(py - pyh));
+        ctx.strokeRect(px, topY, side, Math.abs(py - pyh));
+      }
+      if (showRes) {
+        ctx.strokeStyle = 'rgba(185, 28, 28, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, pyh); ctx.stroke();
+      }
+    }
   }
 
-  predict();
+  // Scatter points
+  ctx.fillStyle = 'rgba(24, 24, 22, 0.42)';
+  pts.forEach(p => {
+    ctx.beginPath(); ctx.arc(sx(p.x), sy(p.y), 2.1, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // OLS reference line (dashed)
+  ctx.save();
+  ctx.setLineDash([5, 4]);
+  ctx.strokeStyle = '#7a776e';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(sx(minX), sy(ols.intercept + ols.slope * minX));
+  ctx.lineTo(sx(maxX), sy(ols.intercept + ols.slope * maxX));
+  ctx.stroke();
+  ctx.restore();
+
+  // Current GD line (solid cobalt)
+  ctx.strokeStyle = '#1e40af';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(sx(minX), sy(step.intercept + step.slope * minX));
+  ctx.lineTo(sx(maxX), sy(step.intercept + step.slope * maxX));
+  ctx.stroke();
+
+  ctx.restore();
+  ctx.strokeStyle = '#d7d2c6'; ctx.lineWidth = 1;
+  ctx.strokeRect(padL, padT, pw, ph);
+
+  attachHover(cv, (mx, my) => {
+    let best = null, bestD = 12;
+    pts.forEach(p => {
+      const d = Math.hypot(sx(p.x) - mx, sy(p.y) - my);
+      if (d < bestD) { bestD = d; best = p; }
+    });
+    if (!best) return null;
+    const yh = step.intercept + step.slope * best.x;
+    return `<strong>${best.city}</strong><br>x = ${best.x}<br>y = ${best.y.toFixed(2)} ${gdData.target_unit}<br>ŷ(t) = ${yh.toFixed(2)}<br>e = ${(best.y - yh).toFixed(2)}`;
+  });
 }
 
-window.onload = async () => {
+function drawGdLossCanvas() {
+  const cv = document.getElementById('cvGdLoss');
+  const {ctx, w, h} = setupCanvas(cv, 390);
+  const sm = gdData.sim_multi;
+  const iters = sm.iterations;
+  if (iters.length < 2) return;
+
+  const padL = 54, padR = 48, padT = 22, padB = 38;
+  const pw = w - padL - padR, ph = h - padT - padB;
+  const maxIt = iters[iters.length - 1] || 1;
+
+  const mseAll = sm.mse_train.concat(sm.mse_test, [sm.ols_mse_train]);
+  const minMse = Math.min(...mseAll) * 0.9;
+  const maxMse = Math.max(...mseAll) * 1.05;
+  const minR2 = Math.max(-0.5, Math.min(0, ...sm.r2_train));
+  const maxR2 = Math.max(1.0, sm.ols_r2_train);
+
+  const sx = it => padL + (it / maxIt) * pw;
+  const syMse = m => Math.max(padT, Math.min(padT + ph, padT + ph - ((m - minMse) / Math.max(1e-9, maxMse - minMse)) * ph));
+  const syR2 = r => Math.max(padT, Math.min(padT + ph, padT + ph - ((r - minR2) / Math.max(1e-9, maxR2 - minR2)) * ph));
+
+  ctx.font = '10px "IBM Plex Mono", monospace';
+  niceTicks(minMse, maxMse, 5).forEach(t => {
+    const y = syMse(t);
+    ctx.strokeStyle = '#ece8df'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+    ctx.fillStyle = '#b91c1c'; ctx.textAlign = 'right';
+    ctx.fillText(fmtNum(t), padL - 6, y + 3);
+  });
+  niceTicks(minR2, 1.0, 5).forEach(t => {
+    if (t < minR2 || t > 1.01) return;
+    const y = syR2(t);
+    ctx.fillStyle = '#1e40af'; ctx.textAlign = 'left';
+    ctx.fillText(t.toFixed(2), padL + pw + 6, y + 3);
+  });
+  niceTicks(0, maxIt, 5).forEach(t => {
+    const x = sx(t);
+    ctx.fillStyle = '#7a776e'; ctx.textAlign = 'center';
+    ctx.fillText(Math.round(t), x, padT + ph + 15);
+  });
+
+  // OLS ceiling dashed lines
+  ctx.save();
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = 'rgba(30, 64, 175, 0.45)';
+  ctx.beginPath(); ctx.moveTo(padL, syR2(sm.ols_r2_train)); ctx.lineTo(padL + pw, syR2(sm.ols_r2_train)); ctx.stroke();
+  ctx.strokeStyle = 'rgba(185, 28, 28, 0.45)';
+  ctx.beginPath(); ctx.moveTo(padL, syMse(sm.ols_mse_train)); ctx.lineTo(padL + pw, syMse(sm.ols_mse_train)); ctx.stroke();
+  ctx.restore();
+
+  // MSE train
+  ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  iters.forEach((it, i) => { i === 0 ? ctx.moveTo(sx(it), syMse(sm.mse_train[i])) : ctx.lineTo(sx(it), syMse(sm.mse_train[i])); });
+  ctx.stroke();
+
+  // MSE test
+  ctx.save();
+  ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  iters.forEach((it, i) => { i === 0 ? ctx.moveTo(sx(it), syMse(sm.mse_test[i])) : ctx.lineTo(sx(it), syMse(sm.mse_test[i])); });
+  ctx.stroke();
+  ctx.restore();
+
+  // R2 train
+  ctx.strokeStyle = '#1e40af'; ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  iters.forEach((it, i) => { i === 0 ? ctx.moveTo(sx(it), syR2(sm.r2_train[i])) : ctx.lineTo(sx(it), syR2(sm.r2_train[i])); });
+  ctx.stroke();
+
+  // Current iteration playhead
+  const curIdx = Math.min(gdIter, iters.length - 1);
+  const px = sx(iters[curIdx]);
+  ctx.strokeStyle = '#181816'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + ph); ctx.stroke();
+
+  ctx.fillStyle = '#b91c1c';
+  ctx.beginPath(); ctx.arc(px, syMse(sm.mse_train[curIdx]), 4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#1e40af';
+  ctx.beginPath(); ctx.arc(px, syR2(sm.r2_train[curIdx]), 4, 0, Math.PI * 2); ctx.fill();
+
+  // Legend
+  ctx.font = '10.5px "IBM Plex Mono", monospace';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#b91c1c'; ctx.fillText('— Train MSE', padL + 8, padT + 14);
+  ctx.fillStyle = '#b45309'; ctx.fillText('-- Test MSE', padL + 95, padT + 14);
+  ctx.fillStyle = '#1e40af'; ctx.fillText('— Train R²', padL + 180, padT + 14);
+
+  ctx.strokeStyle = '#d7d2c6'; ctx.lineWidth = 1;
+  ctx.strokeRect(padL, padT, pw, ph);
+}
+
+function drawGdWeightsCanvas() {
+  const cv = document.getElementById('cvGdWeights');
+  const {ctx, w, h} = setupCanvas(cv, 280);
+  const sm = gdData.sim_multi;
+  const iters = sm.iterations;
+  const wh = sm.weights_history;
+  if (iters.length < 2) return;
+
+  const padL = 52, padR = 135, padT = 18, padB = 34;
+  const pw = w - padL - padR, ph = h - padT - padB;
+  const maxIt = iters[iters.length - 1] || 1;
+
+  let minW = 0, maxW = 0;
+  wh.forEach(row => row.forEach(v => { if (v < minW) minW = v; if (v > maxW) maxW = v; }));
+  sm.ols_weights.forEach(v => { if (v < minW) minW = v; if (v > maxW) maxW = v; });
+  const padY = (maxW - minW) * 0.12 || 0.2;
+  minW -= padY; maxW += padY;
+
+  const sx = it => padL + (it / maxIt) * pw;
+  const sy = v => padT + ph - ((v - minW) / (maxW - minW)) * ph;
+
+  ctx.font = '10px "IBM Plex Mono", monospace';
+  niceTicks(minW, maxW, 5).forEach(t => {
+    const y = sy(t);
+    ctx.strokeStyle = Math.abs(t) < 1e-6 ? '#bfb8a8' : '#ece8df';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+    ctx.fillStyle = '#7a776e'; ctx.textAlign = 'right';
+    ctx.fillText(t.toFixed(2), padL - 6, y + 3);
+  });
+  niceTicks(0, maxIt, 6).forEach(t => {
+    ctx.fillStyle = '#7a776e'; ctx.textAlign = 'center';
+    ctx.fillText(Math.round(t), sx(t), padT + ph + 15);
+  });
+
+  const fNames = Object.keys(FEAT_SHORT);
+  const curIdx = Math.min(gdIter, iters.length - 1);
+
+  fNames.forEach((fn, j) => {
+    ctx.strokeStyle = PALETTE10[j];
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    iters.forEach((it, i) => {
+      const y = sy(wh[i][j]);
+      i === 0 ? ctx.moveTo(sx(it), y) : ctx.lineTo(sx(it), y);
+    });
+    ctx.stroke();
+
+    // OLS endpoint tick
+    ctx.fillStyle = PALETTE10[j];
+    ctx.beginPath();
+    ctx.arc(padL + pw, sy(sm.ols_weights[j]), 3, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Playhead
+  const px = sx(iters[curIdx]);
+  ctx.strokeStyle = '#181816'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + ph); ctx.stroke();
+
+  // Right-hand legend sorted by current absolute weight
+  const ordered = fNames.map((fn, j) => ({fn, j, val: wh[curIdx][j], ols: sm.ols_weights[j]}))
+    .sort((a, b) => Math.abs(b.ols) - Math.abs(a.ols));
+  ctx.font = '10.5px "IBM Plex Mono", monospace';
+  ctx.textAlign = 'left';
+  ordered.forEach((item, idx) => {
+    const ly = padT + 12 + idx * 20;
+    ctx.fillStyle = PALETTE10[item.j];
+    ctx.fillRect(padL + pw + 12, ly - 7, 10, 3);
+    ctx.fillStyle = '#181816';
+    ctx.fillText(`${FEAT_SHORT[item.fn].padEnd(8)} ${item.val >= 0 ? ' ' : ''}${item.val.toFixed(2)}`, padL + pw + 26, ly - 3);
+  });
+
+  ctx.strokeStyle = '#d7d2c6'; ctx.lineWidth = 1;
+  ctx.strokeRect(padL, padT, pw, ph);
+}
+
+// ── View 3: Variance, R² & Diagnostics ────────────────────────────────────
+function setDiagModel(kind, btn) {
+  diagModel = kind;
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  loadDiagnostics();
+}
+
+function setNormMode(mode, btn) {
+  normMode = mode;
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  const tgt = document.getElementById('diagTarget').value;
+  const d = diagCache[`${tgt}:${diagModel}`];
+  if (d) drawNormCanvas(d);
+}
+
+async function fetchDiagnostics(target, modelKind) {
+  const key = `${target}:${modelKind}`;
+  if (!diagCache[key]) {
+    const r = await fetch(`/diagnostics?target=${target}&model=${modelKind}`);
+    diagCache[key] = await r.json();
+  }
+  return diagCache[key];
+}
+
+async function loadDiagnostics() {
+  const target = document.getElementById('diagTarget').value;
+  const d = await fetchDiagnostics(target, diagModel);
+  renderAnovaAndMetrics(d);
+  drawActualPredCanvas(d);
+  drawResidFittedCanvas(d);
+  drawNormCanvas(d);
+  await loadScatterOnly();
+}
+
+async function loadScatterOnly() {
+  const target = document.getElementById('diagTarget').value;
+  const feature = document.getElementById('diagFeature').value;
+  const key = `${target}:${feature}`;
+  if (!scatterCache[key]) {
+    const r = await fetch(`/scatter?target=${target}&feature=${feature}`);
+    scatterCache[key] = await r.json();
+  }
+  drawDiagScatter();
+}
+
+function renderAnovaAndMetrics(d) {
+  const m = d.metrics;
+  const om = d.ols_metrics;
+  const total = Math.max(1e-9, m.sst_train);
+  const ssrPct = Math.max(0, Math.min(100, (m.ssr_train / total) * 100));
+  const ssePct = Math.max(0, 100 - ssrPct);
+
+  document.getElementById('anovaSub').textContent =
+    `${d.target_label} (${d.unit}) · ${d.model_kind.toUpperCase()} · n_train = ${om.n_train} · n_test = ${om.n_test}`;
+  document.getElementById('anovaSsrBar').style.width = ssrPct.toFixed(1) + '%';
+  document.getElementById('anovaSsrBar').textContent = `Explained SSR (${ssrPct.toFixed(1)}%)`;
+  document.getElementById('anovaSseBar').style.width = ssePct.toFixed(1) + '%';
+  document.getElementById('anovaSseBar').textContent = `Residual SSE (${ssePct.toFixed(1)}%)`;
+
+  document.getElementById('anovaLeg1').textContent = `SST = ${m.sst_train.toFixed(1)}`;
+  document.getElementById('anovaLeg2').textContent = `SSR = ${m.ssr_train.toFixed(1)} (${ssrPct.toFixed(1)}%)`;
+  document.getElementById('anovaLeg3').textContent = `SSE = ${m.sse_train.toFixed(1)} (${ssePct.toFixed(1)}%)`;
+  document.getElementById('anovaLeg4').textContent =
+    `Var(y)=${om.var_total.toFixed(3)} = Var(ŷ)=${om.var_explained.toFixed(3)} + Var(e)=${om.var_unexplained.toFixed(3)}`;
+
+  document.getElementById('dsR2Test').textContent = m.r2_test.toFixed(4);
+  document.getElementById('dsR2Train').textContent = m.r2_train.toFixed(4);
+  document.getElementById('dsAdjR2').textContent = m.adj_r2_train.toFixed(4);
+  document.getElementById('dsCvR2').textContent = m.r2_cv_mean.toFixed(4);
+  document.getElementById('dsCvStd').textContent = `± ${m.r2_cv_std.toFixed(4)}`;
+  document.getElementById('dsRmse').textContent = `${m.rmse_test.toFixed(3)} ${d.unit}`;
+  document.getElementById('dsMae').textContent = `MAE: ${m.mae_test.toFixed(3)}`;
+  document.getElementById('dsRse').textContent = m.rse.toFixed(3);
+  document.getElementById('dsFstat').textContent = om.f_stat.toFixed(1);
+  document.getElementById('dsFpval').textContent = om.f_pvalue < 1e-4 ? 'p < 0.0001' : `p = ${om.f_pvalue.toFixed(4)}`;
+}
+
+function drawActualPredCanvas(d) {
+  const cv = document.getElementById('cvActualPred');
+  const {ctx, w, h} = setupCanvas(cv, 360);
+  const act = d.diagnostics.actual;
+  const pred = d.diagnostics.predicted;
+  const split = d.diagnostics.split;
+  const cities = d.diagnostics.city;
+  const states = d.diagnostics.state;
+
+  const minV = Math.min(...act, ...pred);
+  const maxV = Math.max(...act, ...pred);
+  const pad = (maxV - minV) * 0.06 || 1;
+  const lo = minV - pad, hi = maxV + pad;
+
+  const padL = 52, padR = 18, padT = 18, padB = 38;
+  const pw = w - padL - padR, ph = h - padT - padB;
+  const sx = v => padL + ((v - lo) / (hi - lo)) * pw;
+  const sy = v => padT + ph - ((v - lo) / (hi - lo)) * ph;
+
+  ctx.font = '10px "IBM Plex Mono", monospace';
+  niceTicks(lo, hi, 5).forEach(t => {
+    const x = sx(t), y = sy(t);
+    ctx.strokeStyle = '#ece8df'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+    ctx.fillStyle = '#7a776e';
+    ctx.textAlign = 'right'; ctx.fillText(fmtNum(t), padL - 6, y + 3);
+    ctx.textAlign = 'center'; ctx.fillText(fmtNum(t), x, padT + ph + 15);
+  });
+
+  // Identity line y = x
+  ctx.save();
+  ctx.setLineDash([5, 4]);
+  ctx.strokeStyle = '#181816'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(sx(lo), sy(lo)); ctx.lineTo(sx(hi), sy(hi)); ctx.stroke();
+  ctx.restore();
+
+  // Points (train first, test on top)
+  act.forEach((y, i) => {
+    if (split[i] === 'train') {
+      ctx.fillStyle = 'rgba(30, 64, 175, 0.32)';
+      ctx.beginPath(); ctx.arc(sx(y), sy(pred[i]), 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+  act.forEach((y, i) => {
+    if (split[i] === 'test') {
+      ctx.fillStyle = 'rgba(185, 28, 28, 0.72)';
+      ctx.beginPath(); ctx.arc(sx(y), sy(pred[i]), 2.8, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+
+  ctx.fillStyle = '#4a4842'; ctx.font = '11px "IBM Plex Sans", sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`Actual ${d.target_label} (${d.unit})`, padL + pw / 2, h - 5);
+  ctx.strokeStyle = '#d7d2c6'; ctx.strokeRect(padL, padT, pw, ph);
+
+  attachHover(cv, (mx, my) => {
+    let bi = -1, bd = 10;
+    for (let i = 0; i < act.length; i++) {
+      const dist = Math.hypot(sx(act[i]) - mx, sy(pred[i]) - my);
+      if (dist < bd) { bd = dist; bi = i; }
+    }
+    if (bi < 0) return null;
+    return `<strong>${cities[bi]}</strong> (${states[bi]})<br>Split: ${split[bi]}<br>Actual: ${act[bi].toFixed(2)}<br>Predicted: ${pred[bi].toFixed(2)}<br>Residual: ${(act[bi] - pred[bi]).toFixed(2)}`;
+  });
+}
+
+function drawResidFittedCanvas(d) {
+  const cv = document.getElementById('cvResidFitted');
+  const {ctx, w, h} = setupCanvas(cv, 360);
+  const pred = d.diagnostics.predicted;
+  const res = d.diagnostics.residual;
+  const split = d.diagnostics.split;
+  const cities = d.diagnostics.city;
+  const states = d.diagnostics.state;
+  const rse = d.metrics.rse;
+
+  const minX = Math.min(...pred), maxX = Math.max(...pred);
+  const absR = Math.max(2.2 * rse, ...res.map(Math.abs));
+  const loX = minX - (maxX - minX) * 0.05, hiX = maxX + (maxX - minX) * 0.05;
+  const loY = -absR * 1.12, hiY = absR * 1.12;
+
+  const padL = 52, padR = 18, padT = 18, padB = 38;
+  const pw = w - padL - padR, ph = h - padT - padB;
+  const sx = v => padL + ((v - loX) / (hiX - loX)) * pw;
+  const sy = v => padT + ph - ((v - loY) / (hiY - loY)) * ph;
+
+  ctx.font = '10px "IBM Plex Mono", monospace';
+  niceTicks(loY, hiY, 5).forEach(t => {
+    const y = sy(t);
+    ctx.strokeStyle = Math.abs(t) < 1e-6 ? '#181816' : '#ece8df';
+    ctx.lineWidth = Math.abs(t) < 1e-6 ? 1.2 : 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+    ctx.fillStyle = '#7a776e'; ctx.textAlign = 'right';
+    ctx.fillText(fmtNum(t), padL - 6, y + 3);
+  });
+  niceTicks(loX, hiX, 5).forEach(t => {
+    const x = sx(t);
+    ctx.strokeStyle = '#ece8df'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+    ctx.fillStyle = '#7a776e'; ctx.textAlign = 'center';
+    ctx.fillText(fmtNum(t), x, padT + ph + 15);
+  });
+
+  // ±2 sigma dashed bounds
+  ctx.save();
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.1;
+  [2 * rse, -2 * rse].forEach(b => {
+    ctx.beginPath(); ctx.moveTo(padL, sy(b)); ctx.lineTo(padL + pw, sy(b)); ctx.stroke();
+  });
+  ctx.restore();
+
+  pred.forEach((yh, i) => {
+    ctx.fillStyle = split[i] === 'test' ? 'rgba(185, 28, 28, 0.68)' : 'rgba(30, 64, 175, 0.30)';
+    ctx.beginPath(); ctx.arc(sx(yh), sy(res[i]), split[i] === 'test' ? 2.6 : 2.1, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Binned local mean curve (12 bins) to highlight curvature
+  const pairs = pred.map((yh, i) => ({yh, r: res[i]})).sort((a, b) => a.yh - b.yh);
+  const nBins = 12, binSize = Math.floor(pairs.length / nBins);
+  if (binSize > 5) {
+    ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let b = 0; b < nBins; b++) {
+      const slice = pairs.slice(b * binSize, b === nBins - 1 ? pairs.length : (b + 1) * binSize);
+      const mx = slice.reduce((a, p) => a + p.yh, 0) / slice.length;
+      const mr = slice.reduce((a, p) => a + p.r, 0) / slice.length;
+      b === 0 ? ctx.moveTo(sx(mx), sy(mr)) : ctx.lineTo(sx(mx), sy(mr));
+    }
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = '#4a4842'; ctx.font = '11px "IBM Plex Sans", sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`Fitted Values ŷ (${d.unit})`, padL + pw / 2, h - 5);
+  ctx.strokeStyle = '#d7d2c6'; ctx.strokeRect(padL, padT, pw, ph);
+
+  attachHover(cv, (mx, my) => {
+    let bi = -1, bd = 10;
+    for (let i = 0; i < pred.length; i++) {
+      const dist = Math.hypot(sx(pred[i]) - mx, sy(res[i]) - my);
+      if (dist < bd) { bd = dist; bi = i; }
+    }
+    if (bi < 0) return null;
+    return `<strong>${cities[bi]}</strong> (${states[bi]})<br>Fitted ŷ: ${pred[bi].toFixed(2)}<br>Residual e: ${res[bi].toFixed(3)}<br>Std Resid: ${d.diagnostics.std_residual[bi].toFixed(2)}<br>Leverage h: ${d.diagnostics.leverage[bi].toFixed(4)}`;
+  });
+}
+
+function drawDiagScatter() {
+  const target = document.getElementById('diagTarget').value;
+  const feature = document.getElementById('diagFeature').value;
+  const sc = scatterCache[`${target}:${feature}`];
+  if (!sc) return;
+
+  document.getElementById('scTitle').textContent = `${sc.feature_label} vs ${sc.target_label} (95% CI & PI)`;
+  document.getElementById('scStats').textContent =
+    `slope = ${sc.slope.toFixed(4)} · r = ${sc.pearson_r.toFixed(3)} · R² = ${sc.r2.toFixed(4)}`;
+
+  const cv = document.getElementById('cvMarginal');
+  const {ctx, w, h} = setupCanvas(cv, 360);
+  const pts = sc.points;
+  const band = sc.band;
+  const showStems = document.getElementById('diagShowStems').checked;
+
+  const minX = Math.min(...band.x), maxX = Math.max(...band.x);
+  const minY = Math.min(...pts.map(p => p.y), ...band.pi_low);
+  const maxY = Math.max(...pts.map(p => p.y), ...band.pi_high);
+  const padX = (maxX - minX) * 0.05 || 1, padY = (maxY - minY) * 0.06 || 1;
+  const loX = minX - padX, hiX = maxX + padX, loY = minY - padY, hiY = maxY + padY;
+
+  const padL = 52, padR = 18, padT = 18, padB = 38;
+  const pw = w - padL - padR, ph = h - padT - padB;
+  const sx = v => padL + ((v - loX) / (hiX - loX)) * pw;
+  const sy = v => padT + ph - ((v - loY) / (hiY - loY)) * ph;
+
+  ctx.font = '10px "IBM Plex Mono", monospace';
+  niceTicks(loY, hiY, 5).forEach(t => {
+    const y = sy(t);
+    ctx.strokeStyle = '#ece8df'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+    ctx.fillStyle = '#7a776e'; ctx.textAlign = 'right';
+    ctx.fillText(fmtNum(t), padL - 6, y + 3);
+  });
+  niceTicks(loX, hiX, 5).forEach(t => {
+    const x = sx(t);
+    ctx.strokeStyle = '#ece8df'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+    ctx.fillStyle = '#7a776e'; ctx.textAlign = 'center';
+    ctx.fillText(fmtNum(t), x, padT + ph + 15);
+  });
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(padL, padT, pw, ph); ctx.clip();
+
+  // 95% PI band
+  ctx.fillStyle = 'rgba(30, 64, 175, 0.07)';
+  ctx.beginPath();
+  band.x.forEach((x, i) => { i === 0 ? ctx.moveTo(sx(x), sy(band.pi_high[i])) : ctx.lineTo(sx(x), sy(band.pi_high[i])); });
+  for (let i = band.x.length - 1; i >= 0; i--) ctx.lineTo(sx(band.x[i]), sy(band.pi_low[i]));
+  ctx.closePath(); ctx.fill();
+
+  // 95% CI band
+  ctx.fillStyle = 'rgba(30, 64, 175, 0.16)';
+  ctx.beginPath();
+  band.x.forEach((x, i) => { i === 0 ? ctx.moveTo(sx(x), sy(band.ci_high[i])) : ctx.lineTo(sx(x), sy(band.ci_high[i])); });
+  for (let i = band.x.length - 1; i >= 0; i--) ctx.lineTo(sx(band.x[i]), sy(band.ci_low[i]));
+  ctx.closePath(); ctx.fill();
+
+  // Optional residual stems (subsampled cleanly)
+  if (showStems) {
+    const stride = Math.max(1, Math.floor(pts.length / 120));
+    ctx.strokeStyle = 'rgba(185, 28, 28, 0.35)'; ctx.lineWidth = 0.9;
+    for (let i = 0; i < pts.length; i += stride) {
+      const p = pts[i];
+      ctx.beginPath(); ctx.moveTo(sx(p.x), sy(p.y)); ctx.lineTo(sx(p.x), sy(p.yhat)); ctx.stroke();
+    }
+  }
+
+  // Points
+  ctx.fillStyle = 'rgba(24, 24, 22, 0.42)';
+  pts.forEach(p => {
+    ctx.beginPath(); ctx.arc(sx(p.x), sy(p.y), 2.1, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // OLS line
+  ctx.strokeStyle = '#1e40af'; ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  band.x.forEach((x, i) => { i === 0 ? ctx.moveTo(sx(x), sy(band.y[i])) : ctx.lineTo(sx(x), sy(band.y[i])); });
+  ctx.stroke();
+
+  ctx.restore();
+  ctx.fillStyle = '#4a4842'; ctx.font = '11px "IBM Plex Sans", sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(sc.feature_label, padL + pw / 2, h - 5);
+  ctx.strokeStyle = '#d7d2c6'; ctx.strokeRect(padL, padT, pw, ph);
+
+  attachHover(cv, (mx, my) => {
+    let best = null, bd = 10;
+    pts.forEach(p => {
+      const d = Math.hypot(sx(p.x) - mx, sy(p.y) - my);
+      if (d < bd) { bd = d; best = p; }
+    });
+    if (!best) return null;
+    return `<strong>${best.city}</strong> (${best.state})<br>${sc.feature_label}: ${best.x}<br>Actual: ${best.y.toFixed(2)}<br>Marginal ŷ: ${best.yhat.toFixed(2)}<br>Residual: ${best.resid.toFixed(2)}`;
+  });
+}
+
+function drawNormCanvas(d) {
+  const cv = document.getElementById('cvNormPlot');
+  const {ctx, w, h} = setupCanvas(cv, 360);
+  const diag = d.diagnostics;
+  const padL = 52, padR = 18, padT = 18, padB = 38;
+  const pw = w - padL - padR, ph = h - padT - padB;
+
+  if (normMode === 'hist') {
+    const edges = diag.hist_edges, counts = diag.hist_counts;
+    const nx = diag.hist_norm_x, ny = diag.hist_norm_y;
+    const loX = edges[0], hiX = edges[edges.length - 1];
+    const maxY = Math.max(...counts, ...ny) * 1.12;
+    const sx = v => padL + ((v - loX) / Math.max(1e-9, hiX - loX)) * pw;
+    const sy = v => padT + ph - (v / Math.max(1e-9, maxY)) * ph;
+
+    ctx.font = '10px "IBM Plex Mono", monospace';
+    niceTicks(0, maxY, 5).forEach(t => {
+      const y = sy(t);
+      ctx.strokeStyle = '#ece8df'; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+      ctx.fillStyle = '#7a776e'; ctx.textAlign = 'right'; ctx.fillText(Math.round(t), padL - 6, y + 3);
+    });
+    niceTicks(loX, hiX, 6).forEach(t => {
+      const x = sx(t);
+      ctx.fillStyle = '#7a776e'; ctx.textAlign = 'center'; ctx.fillText(fmtNum(t), x, padT + ph + 15);
+    });
+
+    counts.forEach((c, i) => {
+      const x1 = sx(edges[i]), x2 = sx(edges[i + 1]);
+      ctx.fillStyle = 'rgba(30, 64, 175, 0.22)';
+      ctx.strokeStyle = 'rgba(30, 64, 175, 0.55)';
+      ctx.lineWidth = 1;
+      const barH = (c / maxY) * ph;
+      ctx.fillRect(x1 + 1, padT + ph - barH, Math.max(1, x2 - x1 - 2), barH);
+      ctx.strokeRect(x1 + 1, padT + ph - barH, Math.max(1, x2 - x1 - 2), barH);
+    });
+
+    // Zero line
+    const zx = sx(0);
+    ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#181816';
+    ctx.beginPath(); ctx.moveTo(zx, padT); ctx.lineTo(zx, padT + ph); ctx.stroke(); ctx.restore();
+
+    // Normal density curve
+    ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    nx.forEach((x, i) => { i === 0 ? ctx.moveTo(sx(x), sy(ny[i])) : ctx.lineTo(sx(x), sy(ny[i])); });
+    ctx.stroke();
+
+    ctx.fillStyle = '#4a4842'; ctx.font = '11px "IBM Plex Sans", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`Residual e = y − ŷ (${d.unit})`, padL + pw / 2, h - 5);
+    attachHover(cv, () => null);
+  } else {
+    const tq = diag.qq_theoretical, sq = diag.qq_sample;
+    const lo = Math.min(tq[0], sq[0]) - 0.3, hi = Math.max(tq[tq.length - 1], sq[sq.length - 1]) + 0.3;
+    const sx = v => padL + ((v - lo) / (hi - lo)) * pw;
+    const sy = v => padT + ph - ((v - lo) / (hi - lo)) * ph;
+
+    ctx.font = '10px "IBM Plex Mono", monospace';
+    niceTicks(lo, hi, 5).forEach(t => {
+      const x = sx(t), y = sy(t);
+      ctx.strokeStyle = '#ece8df';
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+      ctx.fillStyle = '#7a776e';
+      ctx.textAlign = 'right'; ctx.fillText(t.toFixed(1), padL - 6, y + 3);
+      ctx.textAlign = 'center'; ctx.fillText(t.toFixed(1), x, padT + ph + 15);
+    });
+
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(sx(lo), sy(lo)); ctx.lineTo(sx(hi), sy(hi)); ctx.stroke(); ctx.restore();
+
+    ctx.fillStyle = 'rgba(30, 64, 175, 0.55)';
+    tq.forEach((x, i) => {
+      ctx.beginPath(); ctx.arc(sx(x), sy(sq[i]), 2.1, 0, Math.PI * 2); ctx.fill();
+    });
+
+    ctx.fillStyle = '#4a4842'; ctx.font = '11px "IBM Plex Sans", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Theoretical Normal Quantiles N(0, 1)', padL + pw / 2, h - 5);
+  }
+  ctx.strokeStyle = '#d7d2c6'; ctx.lineWidth = 1;
+  ctx.strokeRect(padL, padT, pw, ph);
+}
+
+// ── View 4: Coefficients, Forest Plot, Model Comparison & Correlation ─────
+async function loadCoefView() {
+  const target = document.getElementById('coefTarget').value;
+  const d = await fetchDiagnostics(target, 'ols');
+  renderCoefTable(d);
+  drawForestPlot(d);
+  renderModelComparison(d);
+  drawCorrelationHeatmap(d);
+}
+
+function renderCoefTable(d) {
+  document.getElementById('coefTblTitle').textContent = `OLS Parameter Estimates · ${d.target_label} (${d.unit})`;
+  document.getElementById('coefTblSub').textContent =
+    `n_train = ${d.ols_metrics.n_train} · df_resid = ${d.ols_metrics.df_resid} · F = ${d.ols_metrics.f_stat.toFixed(1)}`;
+  const tb = document.querySelector('#coefTable tbody');
+  tb.innerHTML = d.coef_table.map(row => {
+    const pTxt = row.p_value < 0.0001 ? '< 0.0001' : row.p_value.toFixed(4);
+    const vifTxt = row.vif === null ? '—' : `<span class="${row.vif > 5 ? 'vif-warn' : ''}">${row.vif.toFixed(2)}</span>`;
+    return `<tr>
+      <td>${row.label}</td>
+      <td>${row.beta.toFixed(5)}</td>
+      <td>${row.name === 'intercept' ? '—' : row.std_beta.toFixed(4)}</td>
+      <td>${row.se.toFixed(5)}</td>
+      <td>${row.t_stat.toFixed(2)}</td>
+      <td>${pTxt}</td>
+      <td>[${row.ci_low.toFixed(4)}, ${row.ci_high.toFixed(4)}]</td>
+      <td>${vifTxt}</td>
+      <td class="sig-stars">${row.sig}</td>
+    </tr>`;
+  }).join('');
+}
+
+function drawForestPlot(d) {
+  const cv = document.getElementById('cvForest');
+  const {ctx, w, h} = setupCanvas(cv, 380);
+  const rows = d.coef_table.slice(1).map((r, j) => ({
+    ...r,
+    ridge_std: d.ridge_std_coef[j],
+    std_se: r.beta !== 0 ? Math.abs(r.std_beta / r.t_stat) : 0
+  })).sort((a, b) => Math.abs(b.std_beta) - Math.abs(a.std_beta));
+
+  const padL = 138, padR = 24, padT = 18, padB = 34;
+  const pw = w - padL - padR, ph = h - padT - padB;
+  let maxAbs = 0.1;
+  rows.forEach(r => {
+    maxAbs = Math.max(maxAbs, Math.abs(r.std_beta) + 2 * r.std_se, Math.abs(r.ridge_std));
+  });
+  maxAbs *= 1.12;
+  const sx = v => padL + ((v + maxAbs) / (2 * maxAbs)) * pw;
+
+  ctx.font = '10px "IBM Plex Mono", monospace';
+  niceTicks(-maxAbs, maxAbs, 5).forEach(t => {
+    const x = sx(t);
+    ctx.strokeStyle = Math.abs(t) < 1e-6 ? '#181816' : '#ece8df';
+    ctx.lineWidth = Math.abs(t) < 1e-6 ? 1.2 : 1;
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+    ctx.fillStyle = '#7a776e'; ctx.textAlign = 'center';
+    ctx.fillText(t.toFixed(2), x, padT + ph + 15);
+  });
+
+  const rowH = ph / rows.length;
+  rows.forEach((r, i) => {
+    const cy = padT + i * rowH + rowH / 2;
+    ctx.fillStyle = '#4a4842'; ctx.font = '11px "IBM Plex Sans", sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(FEAT_SHORT[r.name] || r.name, padL - 8, cy + 3.5);
+
+    // 95% CI whisker
+    const ciL = sx(r.std_beta - 1.96 * r.std_se), ciR = sx(r.std_beta + 1.96 * r.std_se);
+    ctx.strokeStyle = '#1e40af'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(ciL, cy - 3); ctx.lineTo(ciR, cy - 3); ctx.stroke();
+
+    // OLS dot
+    ctx.fillStyle = '#1e40af';
+    ctx.beginPath(); ctx.arc(sx(r.std_beta), cy - 3, 4, 0, Math.PI * 2); ctx.fill();
+
+    // Ridge dot
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(sx(r.ridge_std) - 3, cy + 2, 6, 6);
+  });
+
+  ctx.font = '10px "IBM Plex Mono", monospace'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#1e40af'; ctx.fillText('● OLS β*', padL + 6, padT + 12);
+  ctx.fillStyle = '#b45309'; ctx.fillText('■ Ridge β*', padL + 72, padT + 12);
+  ctx.strokeStyle = '#d7d2c6'; ctx.strokeRect(padL, padT, pw, ph);
+}
+
+function renderModelComparison(d) {
+  const cmp = d.comparison;
+  const models = [
+    {key: 'ols', label: 'OLS Linear', col: '#1e40af', m: cmp.ols},
+    {key: 'ridge', label: `Ridge (α=${cmp.ridge.best_alpha})`, col: '#b45309', m: cmp.ridge},
+    {key: 'poly', label: `Poly Deg-2 (α=${cmp.poly.best_alpha})`, col: '#166534', m: cmp.poly},
+  ];
+  document.querySelector('#compTable tbody').innerHTML = models.map(x => `
+    <tr>
+      <td>${x.label}</td>
+      <td>${x.m.r2_train.toFixed(4)}</td>
+      <td><strong>${x.m.r2_test.toFixed(4)}</strong></td>
+      <td>${x.m.r2_cv_mean.toFixed(4)}</td>
+      <td>${x.m.rmse_test.toFixed(3)}</td>
+      <td>${x.m.mae_test.toFixed(3)}</td>
+    </tr>`).join('');
+
+  const topP = (d.poly_top_terms || []).slice(0, 5)
+    .map(t => `${t.term} (${t.std_beta >= 0 ? '+' : ''}${t.std_beta.toFixed(2)})`).join('  ·  ');
+  document.getElementById('polyTopTerms').textContent = topP ? `Top Poly-2 terms: ${topP}` : '';
+
+  const cv = document.getElementById('cvModelComp');
+  const {ctx, w, h} = setupCanvas(cv, 230);
+  const padL = 48, padR = 16, padT = 26, padB = 30;
+  const pw = w - padL - padR, ph = h - padT - padB;
+  const sy = v => padT + ph - Math.max(0, Math.min(1, v)) * ph;
+
+  ctx.font = '10px "IBM Plex Mono", monospace';
+  [0, 0.25, 0.5, 0.75, 1.0].forEach(t => {
+    const y = sy(t);
+    ctx.strokeStyle = '#ece8df'; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+    ctx.fillStyle = '#7a776e'; ctx.textAlign = 'right'; ctx.fillText(t.toFixed(2), padL - 6, y + 3);
+  });
+
+  const groups = ['Train R²', 'Test R²', '5-Fold CV R²'];
+  const gw = pw / groups.length;
+  groups.forEach((g, gi) => {
+    const gx = padL + gi * gw;
+    models.forEach((mod, mi) => {
+      const val = gi === 0 ? mod.m.r2_train : (gi === 1 ? mod.m.r2_test : mod.m.r2_cv_mean);
+      const bw = Math.min(34, (gw - 28) / 3);
+      const bx = gx + 14 + mi * (bw + 3);
+      const by = sy(val);
+      ctx.fillStyle = mod.col;
+      ctx.fillRect(bx, by, bw, padT + ph - by);
+      ctx.fillStyle = '#181816'; ctx.textAlign = 'center'; ctx.font = '9.5px "IBM Plex Mono", monospace';
+      ctx.fillText(val.toFixed(3), bx + bw / 2, by - 4);
+    });
+    ctx.fillStyle = '#4a4842'; ctx.font = '11px "IBM Plex Sans", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(g, gx + gw / 2, padT + ph + 16);
+  });
+
+  ctx.font = '10px "IBM Plex Mono", monospace'; ctx.textAlign = 'left';
+  models.forEach((mod, mi) => {
+    ctx.fillStyle = mod.col;
+    ctx.fillRect(padL + mi * 120, 7, 10, 10);
+    ctx.fillStyle = '#181816';
+    ctx.fillText(mod.key.toUpperCase(), padL + 14 + mi * 120, 16);
+  });
+  ctx.strokeStyle = '#d7d2c6'; ctx.strokeRect(padL, padT, pw, ph);
+}
+
+function drawCorrelationHeatmap(d) {
+  const cm = d.correlation_matrix;
+  const cols = cm.columns;
+  const mat = cm.matrix;
+  const n = cols.length;
+  const cv = document.getElementById('cvCorr');
+  const {ctx, w, h} = setupCanvas(cv, 520);
+
+  const shortNames = cols.map(c => FEAT_SHORT[c] || ({
+    flood_risk: 'Flood', temp_peak: 'Temp', drought_index: 'Drought', sea_level_risk: 'SeaLvl'
+  }[c] || c));
+
+  const padL = 78, padT = 56, padR = 24, padB = 18;
+  const cellW = Math.min(72, (w - padL - padR) / n);
+  const cellH = Math.min(31, (h - padT - padB) / n);
+  const gridW = cellW * n, gridH = cellH * n;
+
+  function corrColor(r) {
+    if (r >= 0) {
+      const t = Math.min(1, r);
+      const R = Math.round(255 - t * (255 - 30));
+      const G = Math.round(255 - t * (255 - 64));
+      const B = Math.round(255 - t * (255 - 175));
+      return `rgb(${R},${G},${B})`;
+    } else {
+      const t = Math.min(1, -r);
+      const R = Math.round(255 - t * (255 - 185));
+      const G = Math.round(255 - t * (255 - 28));
+      const B = Math.round(255 - t * (255 - 28));
+      return `rgb(${R},${G},${B})`;
+    }
+  }
+
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      const r = mat[i][j];
+      const x = padL + j * cellW, y = padT + i * cellH;
+      ctx.fillStyle = corrColor(r);
+      ctx.fillRect(x, y, cellW, cellH);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, cellW, cellH);
+
+      if (cellW >= 34) {
+        ctx.fillStyle = Math.abs(r) > 0.55 ? '#ffffff' : '#181816';
+        ctx.font = '10px "IBM Plex Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(r.toFixed(2), x + cellW / 2, y + cellH / 2 + 3.5);
+      }
+    }
+    // Row label
+    ctx.fillStyle = i >= 10 ? '#1e40af' : '#181816';
+    ctx.font = (i >= 10 ? '600 ' : '') + '11px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(shortNames[i], padL - 8, padT + i * cellH + cellH / 2 + 3.5);
+
+    // Col label
+    ctx.save();
+    ctx.translate(padL + i * cellW + cellW / 2, padT - 7);
+    ctx.rotate(-Math.PI / 5);
+    ctx.textAlign = 'left';
+    ctx.fillText(shortNames[i], 0, 0);
+    ctx.restore();
+  }
+
+  // Divider separating features (0..9) from targets (10..13)
+  ctx.strokeStyle = '#181816'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(padL + 10 * cellW, padT); ctx.lineTo(padL + 10 * cellW, padT + gridH); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(padL, padT + 10 * cellH); ctx.lineTo(padL + gridW, padT + 10 * cellH); ctx.stroke();
+
+  attachHover(cv, (mx, my) => {
+    const j = Math.floor((mx - padL) / cellW);
+    const i = Math.floor((my - padT) / cellH);
+    if (i < 0 || i >= n || j < 0 || j >= n) return null;
+    return `<strong>${cm.labels[i]}</strong> × <strong>${cm.labels[j]}</strong><br>Pearson r = ${mat[i][j].toFixed(4)}<br>r² = ${(mat[i][j] ** 2).toFixed(4)}`;
+  });
+}
+
+// ── Resize & Init ─────────────────────────────────────────────────────────
+window.addEventListener('resize', () => {
+  if (document.getElementById('view-sim').classList.contains('active') && lastPred) drawWaterfall();
+  if (document.getElementById('view-gd').classList.contains('active') && gdData) drawGdPlots();
+  if (document.getElementById('view-diag').classList.contains('active')) loadDiagnostics();
+  if (document.getElementById('view-coef').classList.contains('active')) loadCoefView();
+});
+
+(async () => {
+  renderMap();
   await loadCities();
-  predict();
-};
-function setSrv(ok){
-  const txt = document.getElementById('srvtxt');
-  const led = document.getElementById('led');
-
-  if(!txt || !led) return;
-
-  if(ok){
-    txt.textContent = "online";
-    led.style.background = "#00ff88";
-  }else{
-    txt.textContent = "offline";
-    led.style.background = "#ff4d4d";
-  }
-}
+})();
 </script>
 </body>
 </html>

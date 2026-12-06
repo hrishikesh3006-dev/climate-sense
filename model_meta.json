@@ -1,6 +1,6 @@
 {
-  "model_type": "MultiOutputRegressor(GradientBoostingRegressor)",
-  "n_estimators": 200,
+  "model_type": "RegressionSuite(OLS + RidgeCV + Polynomial2)",
+  "n_cities": 891,
   "features": [
     "forest_cover",
     "co2_emissions",
@@ -61,5 +61,39 @@
       1
     ]
   },
-  "output_scale": "0.0 - 1.0 (multiply flood/drought by 10, temp by 45\u00b0C, sea by 12cm/yr)"
+  "metrics_summary": {
+    "flood_risk": {
+      "ols_r2_test": 0.77461,
+      "ols_adj_r2": 0.79823,
+      "ols_cv_r2": 0.78521,
+      "ols_rmse_test": 0.6013,
+      "ridge_r2_test": 0.7746,
+      "poly_r2_test": 0.75392
+    },
+    "temp_peak": {
+      "ols_r2_test": 0.56445,
+      "ols_adj_r2": 0.63363,
+      "ols_cv_r2": 0.60782,
+      "ols_rmse_test": 1.7864,
+      "ridge_r2_test": 0.56493,
+      "poly_r2_test": 0.63541
+    },
+    "drought_index": {
+      "ols_r2_test": 0.88948,
+      "ols_adj_r2": 0.87988,
+      "ols_cv_r2": 0.87869,
+      "ols_rmse_test": 0.5355,
+      "ridge_r2_test": 0.88949,
+      "poly_r2_test": 0.88733
+    },
+    "sea_level_risk": {
+      "ols_r2_test": 0.96215,
+      "ols_adj_r2": 0.95753,
+      "ols_cv_r2": 0.95643,
+      "ols_rmse_test": 0.5154,
+      "ridge_r2_test": 0.96214,
+      "poly_r2_test": 0.96299
+    }
+  },
+  "output_scale": "Native units (flood/drought 0-10, temp \u00b0C, sea level cm/yr)"
 }
